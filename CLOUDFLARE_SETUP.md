@@ -1,0 +1,8 @@
+# Cloudflare deployment (no GitHub Actions)
+1. In Cloudflare dashboard create a free D1 database named imagine-ai-studio. Copy its ID into wrangler.jsonc in place of REPLACE_WITH_D1_DATABASE_ID.
+2. In D1 console execute migrations/0001_init.sql. Do not run generation until schema exists.
+3. Workers & Pages > Create > Import Git repository, choose this repository and production-upgrade branch. Root: repository root. Build command: npm run build. Deploy command: npx wrangler deploy. Use Workers free plan only.
+4. In Worker Settings > Variables and Secrets add encrypted secrets ADMIN_PASSWORD (random 16+ characters), KEY_ENCRYPTION_SECRET (base64 encoded 32 random bytes, keep a backup), TELEGRAM_BOT_TOKEN and TELEGRAM_CHAT_ID. Create bot via BotFather, add it as administrator of private channel with posting and deletion permission. Never commit these secrets. Optional IMAGE_MODEL variable.
+5. Open Worker URL, sign in, add a legitimately funded OpenAI API key, generate one low-quality test image and check history/download. OpenAI charges separately; do not test without owner approval.
+6. Verify logged-out API and image access returns 401. Verify rate limit stops generation rather than switching keys. Keep main unchanged until validated.
+Limitations: single owner, synchronous generation, free Worker CPU/memory and Telegram file limits may affect large images. Telegram deletion is subject to Bot API restrictions. A storage failure after successful generation can still incur provider charges. No automatic retries on ambiguous provider errors to avoid duplicate billing. GitHub Actions not needed.
