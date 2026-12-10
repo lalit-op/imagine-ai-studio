@@ -14,7 +14,7 @@
     {
       "binding": "DB",
       "database_name": "imagine-ai-studio",
-      "database_id": "REPLACE_WITH_D1_DATABASE_ID",
+      "database_id": "9bd773a9-0214-4035-899d-23a27e08cfc3",
       "migrations_dir": "migrations"
     }
   ]
