@@ -1,7 +1,7 @@
 {
   "private": true,
   "scripts": {
-    "build": "npm --prefix frontend ci && npm --prefix frontend run build",
+    "build": "npm --prefix frontend install --no-audit --no-fund && npm --prefix frontend run build",
     "deploy": "wrangler deploy",
     "migrate": "wrangler d1 migrations apply imagine-ai-studio --remote"
   },
