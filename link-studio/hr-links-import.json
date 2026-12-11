@@ -1,0 +1,858 @@
+[
+  {
+    "category": "Home",
+    "title": "StudyRays",
+    "url": "https://studyrays.cc/",
+    "desc": "studyrays.cc",
+    "position": 0,
+    "enabled": true
+  },
+  {
+    "category": "Home",
+    "title": "Harshu",
+    "url": "https://lalit-op.github.io/harshu/",
+    "desc": "GitHub Pages",
+    "position": 1,
+    "enabled": true
+  },
+  {
+    "category": "Home",
+    "title": "Study",
+    "url": "https://hhjfyfy.blogspot.com/p/blog-page_1.html?m=1",
+    "desc": "Ray's Blogger",
+    "position": 2,
+    "enabled": true
+  },
+  {
+    "category": "Home",
+    "title": "LeetCode",
+    "url": "https://leetcode.com/problemset/",
+    "desc": "Algorithm Hub",
+    "position": 3,
+    "enabled": true
+  },
+  {
+    "category": "Home",
+    "title": "Practicals on MEGA",
+    "url": "https://mega.nz/folder/GUJnSbRa#qCYX6kpOK3OHeOm3Q2QYUg",
+    "desc": "Cloud Resources",
+    "position": 4,
+    "enabled": true
+  },
+  {
+    "category": "Home",
+    "title": "Tik.io",
+    "url": "https://tik.io/harsh-it",
+    "desc": "Harsh-IT Hub",
+    "position": 5,
+    "enabled": true
+  },
+  {
+    "category": "Home",
+    "title": "Hash-Node",
+    "url": "https://harsh-it.hashnode.space/",
+    "desc": "Dev Blog",
+    "position": 6,
+    "enabled": true
+  },
+  {
+    "category": "Home",
+    "title": "Live TV",
+    "url": "https://harshu.edgeone.app/",
+    "desc": "EdgeOne Stream",
+    "position": 7,
+    "enabled": true
+  },
+  {
+    "category": "Home",
+    "title": "Television",
+    "url": "https://www.notion.so/harsh-me/Entertainment-2abaf0b9136a80fdabbff4cb117db9d8",
+    "desc": "Entertainment Center",
+    "position": 8,
+    "enabled": true
+  },
+  {
+    "category": "Home",
+    "title": "Social Media",
+    "url": "https://www.notion.so/harsh-me/Social-Media-2abaf0b9136a808b94cbef13b914daeb",
+    "desc": "Network Connections",
+    "position": 9,
+    "enabled": true
+  },
+  {
+    "category": "Home",
+    "title": "Sasta Social Media",
+    "url": "https://www.notion.so/harsh-me/Cheap-Social-Media-2abaf0b9136a80c69f39ca578c4113db",
+    "desc": "Budget Links",
+    "position": 10,
+    "enabled": true
+  },
+  {
+    "category": "Home",
+    "title": "Notes",
+    "url": "https://hhjfyfy.blogspot.com/p/notes.html",
+    "desc": "Primary Logs",
+    "position": 11,
+    "enabled": true
+  },
+  {
+    "category": "Home",
+    "title": "OP",
+    "url": "https://hi-harshu.edgeone.app/",
+    "desc": "EdgeOne Terminal",
+    "position": 12,
+    "enabled": true
+  },
+  {
+    "category": "Home",
+    "title": "Notes 2",
+    "url": "https://www.notion.so/harsh-me/Notes-2abaf0b9136a80e6a548e305b9dcafb7",
+    "desc": "Extended Archives",
+    "position": 13,
+    "enabled": true
+  },
+  {
+    "category": "Home",
+    "title": "Study 2",
+    "url": "https://www.notion.so/harsh-me/Study-Material-2abaf0b9136a80eab1d6f2b7d685dcb3",
+    "desc": "Material Library",
+    "position": 14,
+    "enabled": true
+  },
+  {
+    "category": "Home",
+    "title": "Links",
+    "url": "https://www.notion.so/harsh-me/Links-Passwords-2abaf0b9136a80c1a6f5e2662a201caa",
+    "desc": "Vault Access",
+    "position": 15,
+    "enabled": true
+  },
+  {
+    "category": "Home",
+    "title": "Cloud",
+    "url": "https://hhjfyfy.blogspot.com/p/blog-page.html?m=1",
+    "desc": "Personal Storage",
+    "position": 16,
+    "enabled": true
+  },
+  {
+    "category": "Home",
+    "title": "Medicine",
+    "url": "https://www.notion.so/harsh-me/Medicine-2abaf0b9136a80a6b524eb4cfd3db70e",
+    "desc": "Health Portal",
+    "position": 17,
+    "enabled": true
+  },
+  {
+    "category": "Home",
+    "title": "All Old Blogs",
+    "url": "https://www.notion.so/harsh-me/Old-Blogs-2abaf0b9136a8017ab2ff1e0f0212938",
+    "desc": "History Log",
+    "position": 18,
+    "enabled": true
+  },
+  {
+    "category": "Home",
+    "title": "GPT Speaks",
+    "url": "https://hhjfyfy.blogspot.com/p/gpt-speaks.html",
+    "desc": "AI Dialogues",
+    "position": 19,
+    "enabled": true
+  },
+  {
+    "category": "Music",
+    "title": "Online Radio FM",
+    "url": "https://onlineradiofm.com.in/radio-mirchi",
+    "desc": "Radio Mirchi",
+    "position": 0,
+    "enabled": true
+  },
+  {
+    "category": "Music",
+    "title": "Listen to Radio Mirchi",
+    "url": "https://fmradioindia.co.in/stations/radio-mirchi-98-3-fm",
+    "desc": "98.3 FM",
+    "position": 1,
+    "enabled": true
+  },
+  {
+    "category": "Music",
+    "title": "Mirchi Top 20",
+    "url": "https://liveradios.in/mirchi-top-20.html",
+    "desc": "Hits Chart",
+    "position": 2,
+    "enabled": true
+  },
+  {
+    "category": "Music",
+    "title": "Desi Zone Radio",
+    "url": "https://liveradios.in/desi-zone-radio.html",
+    "desc": "Desi Beats",
+    "position": 3,
+    "enabled": true
+  },
+  {
+    "category": "Music",
+    "title": "Red FM 93.5 Live",
+    "url": "https://radiobarfi.com/station/red-fm-93-5/#",
+    "desc": "Bajaate Raho",
+    "position": 4,
+    "enabled": true
+  },
+  {
+    "category": "Music",
+    "title": "Bollywood Love",
+    "url": "https://liveradios.in/bollywood-love.html",
+    "desc": "Romantic Hits",
+    "position": 5,
+    "enabled": true
+  },
+  {
+    "category": "Music",
+    "title": "Hit Radio",
+    "url": "https://onlineradiofm.in/stations/new-hits-of-bollywood",
+    "desc": "New Bollywood",
+    "position": 6,
+    "enabled": true
+  },
+  {
+    "category": "Music",
+    "title": "Mega X Songs",
+    "url": "https://mega.nz/folder/py0GVKQI#muD_ONFwrltXtidNGkYVLQ",
+    "desc": "Cloud Library",
+    "position": 7,
+    "enabled": true
+  },
+  {
+    "category": "Music",
+    "title": "Wazaa FM",
+    "url": "https://radiosindia.com/wazaafm.html",
+    "desc": "Listen Live",
+    "position": 8,
+    "enabled": true
+  },
+  {
+    "category": "Music",
+    "title": "Fun Asia",
+    "url": "https://onlineradiofm.in/stations/fun-asia",
+    "desc": "Entertainment",
+    "position": 9,
+    "enabled": true
+  },
+  {
+    "category": "Music",
+    "title": "Listen with Fun Asia",
+    "url": "https://funasia.net/watch-and-listen/",
+    "desc": "Network Hub",
+    "position": 10,
+    "enabled": true
+  },
+  {
+    "category": "Music",
+    "title": "Radio Caravan",
+    "url": "https://radiosindia.com/radiocaravan.html",
+    "desc": "Caravan Live",
+    "position": 11,
+    "enabled": true
+  },
+  {
+    "category": "Music",
+    "title": "Radio Mirchi Delhi",
+    "url": "https://onlineradiofm.in/delhi/delhi/mirchi",
+    "desc": "Delhi Mirchi",
+    "position": 12,
+    "enabled": true
+  },
+  {
+    "category": "Music",
+    "title": "Online FM",
+    "url": "https://radiosindia.com/",
+    "desc": "All Stations",
+    "position": 13,
+    "enabled": true
+  },
+  {
+    "category": "Music",
+    "title": "Live Radio",
+    "url": "https://liveradios.in/",
+    "desc": "Live Stream",
+    "position": 14,
+    "enabled": true
+  },
+  {
+    "category": "Music",
+    "title": "Live Radio India",
+    "url": "https://indianradio.in/",
+    "desc": "Global Radio",
+    "position": 15,
+    "enabled": true
+  },
+  {
+    "category": "Music",
+    "title": "Online FM Hub",
+    "url": "https://onlineradiofm.in/",
+    "desc": "Station Hub",
+    "position": 16,
+    "enabled": true
+  },
+  {
+    "category": "Music",
+    "title": "Live Radios Hub",
+    "url": "https://liveradios.in/",
+    "desc": "Stream List",
+    "position": 17,
+    "enabled": true
+  },
+  {
+    "category": "Music",
+    "title": "FM Radio Internet",
+    "url": "https://onlineradios.in/",
+    "desc": "Web Radio",
+    "position": 18,
+    "enabled": true
+  },
+  {
+    "category": "Music",
+    "title": "Listen To Live FM",
+    "url": "https://radiobarfi.com/",
+    "desc": "Live Barfi",
+    "position": 19,
+    "enabled": true
+  },
+  {
+    "category": "Shop",
+    "title": "Amazon",
+    "url": "https://amzn.to/3H3vH9G",
+    "desc": "Main Portal",
+    "position": 0,
+    "enabled": true
+  },
+  {
+    "category": "Shop",
+    "title": "Gvnd Car Trash Can",
+    "url": "https://amzn.to/4iZLZxD",
+    "desc": "Must-have Gear",
+    "position": 1,
+    "enabled": true
+  },
+  {
+    "category": "Shop",
+    "title": "Om",
+    "url": "https://amzn.to/3GJ3jKp",
+    "desc": "Essential Item",
+    "position": 2,
+    "enabled": true
+  },
+  {
+    "category": "Shop",
+    "title": "Home Beacons",
+    "url": "https://beacons.ai/harsh.it/",
+    "desc": "External Hub",
+    "position": 3,
+    "enabled": true
+  },
+  {
+    "category": "Shop",
+    "title": "Sasta PW",
+    "url": "https://iitschool.cc",
+    "desc": "Affordable Portal",
+    "position": 4,
+    "enabled": true
+  },
+  {
+    "category": "Shop",
+    "title": "StudyRays | Useful PW",
+    "url": "https://studyrays.cc/",
+    "desc": "Productivity PW",
+    "position": 5,
+    "enabled": true
+  },
+  {
+    "category": "Shop",
+    "title": "Test Series",
+    "url": "https://testseries.fun",
+    "desc": "Mock Exams",
+    "position": 6,
+    "enabled": true
+  },
+  {
+    "category": "Stocks",
+    "title": "TradingView",
+    "url": "https://tradingview.com",
+    "desc": "Market Analysis",
+    "position": 0,
+    "enabled": true
+  },
+  {
+    "category": "Stocks",
+    "title": "Portfolio",
+    "url": "https://groww.in",
+    "desc": "My Assets",
+    "position": 1,
+    "enabled": true
+  },
+  {
+    "category": "Stocks",
+    "title": "BSE Smallcap",
+    "url": "https://www.moneycontrol.com/indian-indices/bse-smallcap-26.html",
+    "desc": "Indices",
+    "position": 2,
+    "enabled": true
+  },
+  {
+    "category": "Stocks",
+    "title": "BSE Midcap",
+    "url": "https://www.moneycontrol.com/indian-indices/bse-midcap-25.html",
+    "desc": "Indices",
+    "position": 3,
+    "enabled": true
+  },
+  {
+    "category": "Stocks",
+    "title": "NJ Wealth",
+    "url": "https://ewa.njindiaonline.com/ewa/login",
+    "desc": "Wealth Management",
+    "position": 4,
+    "enabled": true
+  },
+  {
+    "category": "Stocks",
+    "title": "Share News",
+    "url": "https://linktr.ee/create.now",
+    "desc": "Market Updates",
+    "position": 5,
+    "enabled": true
+  },
+  {
+    "category": "Stocks",
+    "title": "Fin-Tech",
+    "url": "https://mfs.kfintech.com/investor/",
+    "desc": "Investment Portal",
+    "position": 6,
+    "enabled": true
+  },
+  {
+    "category": "Useful",
+    "title": "Harsh",
+    "url": "https://harshu.edgeone.app/",
+    "desc": "Primary EdgeOne",
+    "position": 0,
+    "enabled": true
+  },
+  {
+    "category": "Useful",
+    "title": "@smart.tv",
+    "url": "https://beacons.ai/smart.tv",
+    "desc": "TV Dashboard",
+    "position": 1,
+    "enabled": true
+  },
+  {
+    "category": "Useful",
+    "title": "Welcome to Desi Serials",
+    "url": "https://www.desiserials.us/",
+    "desc": "Serials Archive",
+    "position": 2,
+    "enabled": true
+  },
+  {
+    "category": "Useful",
+    "title": "TMovies",
+    "url": "https://tmovie.tv",
+    "desc": "Movie Stream",
+    "position": 3,
+    "enabled": true
+  },
+  {
+    "category": "Useful",
+    "title": "PopcornMovies",
+    "url": "https://popcornmovies.org",
+    "desc": "Cinema Hub",
+    "position": 4,
+    "enabled": true
+  },
+  {
+    "category": "Useful",
+    "title": "TV Shows | Notion",
+    "url": "https://www.notion.so/harsh-me/Television-Shows-2abaf0b9136a8044b68be9277368031b",
+    "desc": "Series Vault",
+    "position": 5,
+    "enabled": true
+  },
+  {
+    "category": "Useful",
+    "title": "Live TV Channel",
+    "url": "https://momixtv-jiotv.pages.dev/",
+    "desc": "JioTV Portal",
+    "position": 6,
+    "enabled": true
+  },
+  {
+    "category": "Useful",
+    "title": "Netflix Mirror",
+    "url": "https://net20.cc",
+    "desc": "Premium Stream",
+    "position": 7,
+    "enabled": true
+  },
+  {
+    "category": "Useful",
+    "title": "Flixer",
+    "url": "https://flixer.sh/",
+    "desc": "Global Library",
+    "position": 8,
+    "enabled": true
+  },
+  {
+    "category": "Useful",
+    "title": "Cineby",
+    "url": "https://www.cineby.gd/",
+    "desc": "HD Content",
+    "position": 9,
+    "enabled": true
+  },
+  {
+    "category": "Useful",
+    "title": "CineHD",
+    "url": "https://cinehd.cc/home",
+    "desc": "Movie Base",
+    "position": 10,
+    "enabled": true
+  },
+  {
+    "category": "Useful",
+    "title": "Multi Movies",
+    "url": "https://multimovies.agency/",
+    "desc": "Mixed Library",
+    "position": 11,
+    "enabled": true
+  },
+  {
+    "category": "Useful",
+    "title": "SkyFlixer",
+    "url": "https://skyflixer.fun/browse",
+    "desc": "Entertainment",
+    "position": 12,
+    "enabled": true
+  },
+  {
+    "category": "Useful",
+    "title": "Anime in Hindi",
+    "url": "https://deadtoons.one",
+    "desc": "Dubbed Archive",
+    "position": 13,
+    "enabled": true
+  },
+  {
+    "category": "Useful",
+    "title": "DTV LIVE",
+    "url": "https://tataplays.site",
+    "desc": "Tata Play Port",
+    "position": 14,
+    "enabled": true
+  },
+  {
+    "category": "Useful",
+    "title": "Multimovies | Jio TV +",
+    "url": "https://multimovies.sarl/tvshows/jio-tv/",
+    "desc": "Jio Integration",
+    "position": 15,
+    "enabled": true
+  },
+  {
+    "category": "Useful",
+    "title": "MoonFlix",
+    "url": "https://moonflix.in/",
+    "desc": "Night Stream",
+    "position": 16,
+    "enabled": true
+  },
+  {
+    "category": "Useful",
+    "title": "Netflix Mirror 2",
+    "url": "https://netfree2.cc/login",
+    "desc": "Alt Stream",
+    "position": 17,
+    "enabled": true
+  },
+  {
+    "category": "Useful",
+    "title": "Dtv Hindi | WhatsApp",
+    "url": "https://whatsapp.com/channel/0029Va4L4Pl1nozD6gNTB80F",
+    "desc": "Update Channel",
+    "position": 18,
+    "enabled": true
+  },
+  {
+    "category": "Useful",
+    "title": "Multimovies | Linktree",
+    "url": "https://linktr.ee/multimovies",
+    "desc": "Quick Access",
+    "position": 19,
+    "enabled": true
+  },
+  {
+    "category": "Useful",
+    "title": "Chat Uncensored AI",
+    "url": "https://uncensored.com/ai",
+    "desc": "No Limits GPT",
+    "position": 20,
+    "enabled": true
+  },
+  {
+    "category": "Useful",
+    "title": "ChatGPT",
+    "url": "https://chatgpt.com/",
+    "desc": "Main OpenAI",
+    "position": 21,
+    "enabled": true
+  },
+  {
+    "category": "Useful",
+    "title": "Chandigarh Travel",
+    "url": "https://chandigarhtravel.com",
+    "desc": "Local Guide",
+    "position": 22,
+    "enabled": true
+  },
+  {
+    "category": "Useful",
+    "title": "Weather",
+    "url": "https://share.google/xrMxzdBVE3bqFSjYK",
+    "desc": "Forecast",
+    "position": 23,
+    "enabled": true
+  },
+  {
+    "category": "Useful",
+    "title": "Lalit X | Pinterest",
+    "url": "https://in.pinterest.com/Lalit035/",
+    "desc": "Pins",
+    "position": 24,
+    "enabled": true
+  },
+  {
+    "category": "Useful",
+    "title": "PairDrop",
+    "url": "https://pairdrop.net",
+    "desc": "Local Xfer",
+    "position": 25,
+    "enabled": true
+  },
+  {
+    "category": "Useful",
+    "title": "कड़वी सच्चाई",
+    "url": "https://whatsapp.com/channel/0029Vb6X9V1GzzkJij3qX82a",
+    "desc": "WhatsApp Hub",
+    "position": 26,
+    "enabled": true
+  },
+  {
+    "category": "Useful",
+    "title": "My Online Android",
+    "url": "https://www.myandroid.org/run/start.php",
+    "desc": "VM Android",
+    "position": 27,
+    "enabled": true
+  },
+  {
+    "category": "Useful",
+    "title": "Daily Motion",
+    "url": "https://www.dailymotion.com/",
+    "desc": "Video Hub",
+    "position": 28,
+    "enabled": true
+  },
+  {
+    "category": "Useful",
+    "title": "CREX",
+    "url": "https://crex.com/",
+    "desc": "Cricket Stats",
+    "position": 29,
+    "enabled": true
+  },
+  {
+    "category": "Social",
+    "title": "Note Pal",
+    "url": "https://notepal.me/",
+    "desc": "Productivity",
+    "position": 0,
+    "enabled": true
+  },
+  {
+    "category": "Social",
+    "title": "Link Keeper",
+    "url": "https://linkeeper.io/list",
+    "desc": "Vault",
+    "position": 1,
+    "enabled": true
+  },
+  {
+    "category": "Social",
+    "title": "Free YouTube Downloader",
+    "url": "https://turboscribe.ai/downloader/youtube/video",
+    "desc": "Video Fetch",
+    "position": 2,
+    "enabled": true
+  },
+  {
+    "category": "Social",
+    "title": "Video Downloader",
+    "url": "https://tuberipper.com",
+    "desc": "Media Hub",
+    "position": 3,
+    "enabled": true
+  },
+  {
+    "category": "Social",
+    "title": "YouTube Thumbnail Downloader",
+    "url": "https://commentpicker.com/youtube-thumbnail-downloader.php",
+    "desc": "Asset Fetch",
+    "position": 4,
+    "enabled": true
+  },
+  {
+    "category": "Social",
+    "title": "YouTube Downloader (Socialplug)",
+    "url": "https://www.socialplug.io/free-tools/youtube-video-downloader",
+    "desc": "Premium Fetch",
+    "position": 5,
+    "enabled": true
+  },
+  {
+    "category": "Social",
+    "title": "Y2mate - YouTube Downloader",
+    "url": "https://v2.www-y2mate.com/",
+    "desc": "Legacy Fetch",
+    "position": 6,
+    "enabled": true
+  },
+  {
+    "category": "Social",
+    "title": "YouTube Downloader",
+    "url": "https://yt5s.biz/enxj101/",
+    "desc": "Direct Fetch",
+    "position": 7,
+    "enabled": true
+  },
+  {
+    "category": "Social",
+    "title": "SnapInsta | Download",
+    "url": "https://snapinsta.to/en2",
+    "desc": "Instagram Portal",
+    "position": 8,
+    "enabled": true
+  },
+  {
+    "category": "Social",
+    "title": "Instagram Downloader",
+    "url": "https://fastdl.app/en2",
+    "desc": "Direct Insta",
+    "position": 9,
+    "enabled": true
+  },
+  {
+    "category": "Social",
+    "title": "Rohil || Videos",
+    "url": "https://www.youtube.com/playlist?list=UULFheyJOpdOUAg",
+    "desc": "Curated Playlist",
+    "position": 10,
+    "enabled": true
+  },
+  {
+    "category": "Social",
+    "title": "Video Blogger",
+    "url": "https://hhjfyfy.blogspot.com/p/aple.html?m=1",
+    "desc": "Personal Blog",
+    "position": 11,
+    "enabled": true
+  },
+  {
+    "category": "Social",
+    "title": "atoplay channel 1",
+    "url": "https://atoplay.com/channels/f121a66a-a20b-4c4a-af67-eb6c675ace06",
+    "desc": "Stream Channel",
+    "position": 12,
+    "enabled": true
+  },
+  {
+    "category": "Social",
+    "title": "atoplay channel 2",
+    "url": "https://atoplay.com/channels/af93ddcd-7938-4f6b-8387-b0bf0efb8e18",
+    "desc": "Social Hub",
+    "position": 13,
+    "enabled": true
+  },
+  {
+    "category": "Links",
+    "title": "theharshitrana - Codeforces",
+    "url": "https://codeforces.com/profile/theharshitrana",
+    "desc": "Competitive Coding",
+    "position": 0,
+    "enabled": true
+  },
+  {
+    "category": "Links",
+    "title": "theharshitrana | CodeChef",
+    "url": "https://www.codechef.com/users/theharshitrana",
+    "desc": "User Profile",
+    "position": 1,
+    "enabled": true
+  },
+  {
+    "category": "Links",
+    "title": "WordPress",
+    "url": "https://wordpress.com/reader/users/theharshitrana",
+    "desc": "Blog Reader",
+    "position": 2,
+    "enabled": true
+  },
+  {
+    "category": "Links",
+    "title": "HR - theharshitrana | HackerRank",
+    "url": "https://www.hackerrank.com/profile/theharshitrana",
+    "desc": "Skill Badges",
+    "position": 3,
+    "enabled": true
+  },
+  {
+    "category": "Links",
+    "title": "Harshit Rana - GeeksforGeeks",
+    "url": "https://www.geeksforgeeks.org/profile/iamharshitrana",
+    "desc": "Technical Profile",
+    "position": 4,
+    "enabled": true
+  },
+  {
+    "category": "Links",
+    "title": "Harshit-X (Kaggle)",
+    "url": "https://www.kaggle.com/harshit4557",
+    "desc": "Data Science",
+    "position": 5,
+    "enabled": true
+  },
+  {
+    "category": "Links",
+    "title": "iamharshitrana - LeetCode",
+    "url": "https://leetcode.com/u/iamharshitrana/",
+    "desc": "User Profile",
+    "position": 6,
+    "enabled": true
+  },
+  {
+    "category": "Links",
+    "title": "User Harshit (Stack Overflow)",
+    "url": "https://stackoverflow.com/users/32183303/harshit",
+    "desc": "Developer Q&A",
+    "position": 7,
+    "enabled": true
+  },
+  {
+    "category": "Links",
+    "title": "theharshitrana - GitHub",
+    "url": "https://github.com/theharshitrana",
+    "desc": "Code Repos",
+    "position": 8,
+    "enabled": true
+  }
+]
