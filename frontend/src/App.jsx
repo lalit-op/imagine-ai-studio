@@ -20,6 +20,8 @@ export default function App() {
   const [password,setPassword]=useState("");
   const [priority,setPriority]=useState(100);
   const [tab, setTab] = useState("create");
+  const [workspacePrompt,setWorkspacePrompt]=useState("");
+  const [copied,setCopied]=useState(false);
   const [prompt, setPrompt] = useState("");
   const [size, setSize] = useState("1024x1024");
   const [quality, setQuality] = useState("medium");
@@ -86,7 +88,7 @@ export default function App() {
         <button className={tab === "create" ? "nav-item selected" : "nav-item"} onClick={() => {setTab("create");setMobileMenu(false)}}><WandSparkles size={17}/> Create image <span className="nav-shortcut">⌘ 1</span></button>
         <button className={tab === "history" ? "nav-item selected" : "nav-item"} onClick={() => {setTab("history");setMobileMenu(false)}}><Clock3 size={17}/> History <span className="nav-count">{history.length}</span></button>
         <button className={tab === "keys" ? "nav-item selected" : "nav-item"} onClick={() => {setTab("keys");setMobileMenu(false)}}><KeyRound size={17}/> API settings <span className="nav-count">{keys.length}/{maxKeys}</span></button>
-      </nav>
+      <button className={tab==="workspace"?"nav-item selected":"nav-item"} onClick={()=>{setTab("workspace");setMobileMenu(false)}}><Aperture size={17}/> ChatGPT workspace</button></nav>
       <div className="sidebar-bottom">
         <div className="status-card"><div className="status-head"><span className={apiStatus === "ok" ? "status-dot" : "status-dot muted"}/>{apiStatus === "ok" ? "Backend connected" : apiStatus === "offline" ? "Backend offline" : "Connecting…"}</div><p>OpenAI image generation</p><div className="status-meta"><span>{activeKeys} enabled keys</span><span>{keys.length} total</span></div></div>
         <div className="sidebar-foot"><ShieldCheck size={14}/> Your API keys stay on your server.</div>
@@ -94,7 +96,7 @@ export default function App() {
     </aside>
 
     <main className="main-area">
-      <header className="topbar"><button className="icon-button menu-trigger" onClick={() => setMobileMenu(true)}><Menu size={19}/></button><div className="breadcrumb">Studio <span>/</span> {tab === "create" ? "Create image" : tab === "keys" ? "API settings" : "History"}</div><div className="topbar-right"><span className="model-chip"><span className="model-spark">✳</span> GPT Image</span><button className="avatar" title="Sign out" onClick={async()=>{try{await request("/api/logout",{method:"POST"});setSignedIn(false);setKeys([]);setHistory([]);setImage(null)}catch(e){setError(e.message)}}}>H</button></div></header>
+      <header className="topbar"><button className="icon-button menu-trigger" onClick={() => setMobileMenu(true)}><Menu size={19}/></button><div className="breadcrumb">Studio <span>/</span> {tab === "create" ? "Create image" : tab === "keys" ? "API settings" : tab === "workspace" ? "ChatGPT workspace" : "History"}</div><div className="topbar-right"><span className="model-chip"><span className="model-spark">✳</span> GPT Image</span><button className="avatar" title="Sign out" onClick={async()=>{try{await request("/api/logout",{method:"POST"});setSignedIn(false);setKeys([]);setHistory([]);setImage(null)}catch(e){setError(e.message)}}}>H</button></div></header>
       <div className="content">
         {tab === "create" && <section className="create-view">
           <div className="page-intro"><div className="eyebrow"><Sparkles size={13}/> YOUR CREATIVE CANVAS</div><h1>Imagine it.<br/><span>Bring it to life.</span></h1><p>Describe what you see in your mind. Let AI turn it into something real.</p></div>
@@ -129,6 +131,7 @@ export default function App() {
           <div className="info-banner"><ShieldCheck size={19}/><div><strong>Keep your keys private</strong><span>Keys are encrypted in D1 and access is restricted to the signed-in owner.</span></div></div>
         </section>}
 
+        {tab === "workspace" && <section className="settings-view"><div className="page-heading"><div className="eyebrow"><Aperture size={13}/> MANUAL WORKSPACE</div><h1>ChatGPT workspace</h1><p>Prepare prompts and open ChatGPT in your own browser. This workspace does not manage accounts or usage limits.</p></div><div className="generator-card"><label htmlFor="workspace-prompt">IMAGE PROMPT</label><textarea id="workspace-prompt" value={workspacePrompt} onChange={e=>{setWorkspacePrompt(e.target.value);setCopied(false)}} placeholder="Describe your image…"/><button className="primary-button" disabled={!workspacePrompt.trim()} onClick={async()=>{try{await navigator.clipboard.writeText(workspacePrompt);setCopied(true)}catch{setCopied(false);setError("Clipboard unavailable. Select and copy your prompt manually.")}}}>{copied?"Copied":"Copy prompt"}</button>{error&&<p role="alert">{error}</p>}<a className="download-link" style={{marginTop:12,justifyContent:"center"}} href="https://chatgpt.com/" target="_blank" rel="noopener noreferrer">Open ChatGPT <ArrowUpRight size={16}/></a></div><div className="info-banner"><ShieldCheck size={19}/><div><strong>Browser-managed sessions</strong><span>ChatGPT opens externally. Browser profiles are managed by your browser, not this website. Your login credentials are never collected here.</span></div></div></section>}
         {tab === "history" && <section className="history-view"><div className="page-heading"><div className="eyebrow"><Clock3 size={13}/> YOUR WORK</div><h1>Generation history</h1><p>Revisit your recent creations.</p></div>{history.length ? <div className="history-grid">{history.map(item => <article className="history-card" key={item.id}><img src={API+item.url} alt={item.prompt}/><div><p>{item.prompt}</p><span>{new Date(item.created_at).toLocaleString()}</span><a href={API+item.url+"?download=1"} download><Download size={13}/> Download</a></div></article>)}</div> : <div className="empty-canvas history-empty"><div className="empty-art"><Clock3 size={26}/></div><strong>Nothing here yet.</strong><span>Your generated images will show up here.</span></div>}</section>}
       </div>
       <footer className="main-footer"><span>IMAGINE AI STUDIO <span className="footer-dot">·</span> PRIVATE CREATIVE SPACE</span><span>Built for ideas that deserve to exist.</span></footer>
