@@ -16,3 +16,5 @@ export default function App(){
  <p role="status">{notice}</p><p style={{opacity:.75,fontSize:13}}>Screens separate prompt drafts only. ChatGPT opens externally using your browser session. Drafts reset when this page reloads.</p>
  </section></main>;
 }
+
+// Trigger Cloudflare build after Git reconnection.
