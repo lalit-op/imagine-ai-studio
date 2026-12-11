@@ -1,11 +1,12 @@
 {
   "private": true,
   "scripts": {
-    "build": "npm --prefix frontend install --no-audit --no-fund && npm --prefix frontend run build",
+    "build": "node --check worker/index.js",
     "deploy": "wrangler deploy",
     "migrate": "wrangler d1 migrations apply imagine-ai-studio --remote"
   },
   "devDependencies": {
     "wrangler": "^4.0.0"
-  }
+  },
+  "type": "module"
 }
