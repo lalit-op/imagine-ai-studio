@@ -69,10 +69,10 @@ export default {
         const rows = await db.prepare("SELECT id, name, version, filename, size, created_at FROM apks ORDER BY created_at DESC").all();
         return json(rows.results);
       }
-      const apkDownload = path.match(/^\\/apk\\/([a-f0-9-]{36})$/);
-      if (apkDownload && method === "GET") {
+      const apkDownloadId = path.startsWith("/apk/") ? path.slice(5) : "";
+      if (/^[a-f0-9-]{36}$/.test(apkDownloadId) && method === "GET") {
         if (!env.APK_BUCKET) return json({ detail: "APK storage is not configured" }, 503);
-        const row = await db.prepare("SELECT object_key, filename, size FROM apks WHERE id = ?").bind(apkDownload[1]).first();
+        const row = await db.prepare("SELECT object_key, filename, size FROM apks WHERE id = ?").bind(apkDownloadId).first();
         if (!row) return json({ detail: "APK not found" }, 404);
         const object = await env.APK_BUCKET.get(row.object_key);
         if (!object) return json({ detail: "APK file is missing from storage" }, 404);
@@ -170,13 +170,13 @@ export default {
         } catch (error) { await env.APK_BUCKET.delete(objectKey); throw error; }
         return json({ ok: true, id });
       }
-      const apkAdmin = path.match(/^\\/api\\/apks\\/([a-f0-9-]{36})$/);
-      if (apkAdmin && method === "DELETE") {
+      const apkAdminId = path.startsWith("/api/apks/") ? path.slice(10) : "";
+      if (/^[a-f0-9-]{36}$/.test(apkAdminId) && method === "DELETE") {
         if (!env.APK_BUCKET) return json({ detail: "APK storage is not configured" }, 503);
-        const row = await db.prepare("SELECT object_key FROM apks WHERE id = ?").bind(apkAdmin[1]).first();
+        const row = await db.prepare("SELECT object_key FROM apks WHERE id = ?").bind(apkAdminId).first();
         if (!row) return json({ detail: "APK not found" }, 404);
         await env.APK_BUCKET.delete(row.object_key);
-        await db.prepare("DELETE FROM apks WHERE id = ?").bind(apkAdmin[1]).run();
+        await db.prepare("DELETE FROM apks WHERE id = ?").bind(apkAdminId).run();
         return json({ ok: true });
       }
 
