@@ -78,7 +78,7 @@ export default {
         if (!object) return json({ detail: "APK file is missing from storage" }, 404);
         return new Response(object.body, { headers: {
           "Content-Type": "application/vnd.android.package-archive",
-          "Content-Disposition": 'attachment; filename="' + row.filename.replace(/["\\\\\\r\\n]/g, "_") + '"',
+          "Content-Disposition": 'attachment; filename="' + row.filename.replace(/[^A-Za-z0-9._-]/g, "_") + '"',
           "Content-Length": String(row.size),
           "Cache-Control": "public, max-age=3600"
         }});
