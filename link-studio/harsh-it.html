@@ -272,19 +272,18 @@
         .category-access-submit{background:#dce7ff;border:1px solid #dce7ff;color:#142039}
         @media(prefers-reduced-motion:no-preference){.category-access-dialog[open]{animation:accessDialogIn .18s ease-out}@keyframes accessDialogIn{from{opacity:0;transform:translateY(8px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}}
 
-        /* Keep the application hidden until its first complete render; no temporary
-           splash card, placeholder box, or partially initialized interface is exposed. */
+        /* Render immediately; cloud synchronization must never gate visibility. */
         body{background:#030306}
-        #spectral-nexus-app{opacity:0;visibility:hidden;pointer-events:none}
-        #spectral-nexus-app.is-ready{opacity:1;visibility:visible;pointer-events:auto;transition:opacity .16s ease}
+        #spectral-nexus-app{opacity:1;visibility:visible;pointer-events:auto}
+        #spectral-nexus-app.is-ready{opacity:1;visibility:visible;pointer-events:auto}
     </style>
 </head>
  
 <body class="text-white antialiased font-sans">
   <div id="spectral-nexus-app" class="absolute inset-0 z-20 transition-all duration-700 flex flex-col h-screen overflow-hidden">
    <div class="fixed inset-0 z-0 overflow-hidden">
-    <div id="dynamic-bg" class="absolute inset-0 bg-cover bg-center transition-transform duration-[40s] ease-linear hover:scale-110" style="background-color:#030306;background-image:radial-gradient(ellipse at 18% 18%,rgba(88,28,135,.42),transparent 48%),radial-gradient(ellipse at 82% 78%,rgba(8,145,178,.24),transparent 46%),linear-gradient(135deg,#030108,#071827,#030306);"></div>
-    <div class="absolute inset-0 bg-black/85 backdrop-blur-sm"></div>
+    <div id="dynamic-bg" class="absolute inset-0 bg-cover bg-center transition-transform duration-[40s] ease-linear hover:scale-110" style="background:#030306;"></div>
+    <div class="absolute inset-0 bg-black/90"></div>
    </div>
    
    <main id="main-content" class="relative z-20 flex-grow overflow-y-auto no-scrollbar w-full h-full">
@@ -534,8 +533,8 @@
             TAB_DATA[name] = linkRowsToCards(await response.json());
             unlockedCategories.add(name);
         }
-        // Cloud refresh is single-flight and throttled. Initial data is loaded
-        // before the first real render so users never see an empty intermediate UI.
+        // Cloud refresh is single-flight and throttled. It runs after first paint
+        // so a slow API can never hold the interface behind a loading screen.
         let appHasRendered = false;
         let cloudSyncPromise = null;
         let lastCloudSyncAt = 0;
@@ -707,23 +706,13 @@
                 <div class="relative w-full max-w-2xl mx-auto h-[75vh] min-h-[500px] float-small group mb-4" style="animation-duration: 6s;">
                     <div class="running-border-container theme-4 w-full h-full" style="border-radius: 24px;">
                         <div class="running-border-inner w-full h-full flex flex-col relative overflow-hidden" style="border-radius: 22px;">
-                            <div class="absolute inset-0 flex flex-col items-center justify-center z-0 p-6 text-center">
-                                <div class="w-10 h-10 border-4 border-white/10 border-l-[#ec4899] rounded-full animate-spin mb-4"></div>
-                                <div class="text-white/80 font-bold tracking-[0.2em] text-xs sm:text-sm uppercase mb-3">Loading @harsh.it</div>
-                                <div class="text-[10px] sm:text-[11px] text-white/40 max-w-[280px] leading-relaxed">
-                                    If the page remains blank, security settings may be preventing it from being embedded.<br><br>
-                                    <a href="https://beacons.ai/harsh.it" target="_blank" class="text-[#ec4899] font-bold hover:underline inline-flex items-center gap-1 mt-2">
-                                        Open Directly 
-                                        <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
-                                    </a>
-                                </div>
-                            </div>
                             <iframe src="https://beacons.ai/harsh.it" class="relative w-full h-full border-none z-10 bg-transparent" style="border-radius: 22px;" title="@harsh.it Beacons Page" scrolling="yes" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
                         </div>
                     </div>
                 </div>`;
             } else {
-                htmlContent = TAB_DATA[activeTab].map((l, i) => {
+                const activeItems = Array.isArray(TAB_DATA[activeTab]) ? TAB_DATA[activeTab] : [];
+                htmlContent = activeItems.map((l, i) => {
                     const domain = encodeURIComponent(new URL(l.url).hostname);
                     const color = themeColors[activeTab] || "#00f2ff";
                     return `
@@ -1229,12 +1218,10 @@
             );
         }
 
-        document.addEventListener('DOMContentLoaded', async () => {
+        document.addEventListener('DOMContentLoaded', () => {
             const app = document.getElementById('spectral-nexus-app');
 
-            // Wait for the category/link snapshot before rendering the actual page.
-            // syncCloudLinks handles API failures and leaves the safe local shell intact.
-            await syncCloudLinks();
+            // Render the local interface immediately; never wait for network requests.
             appHasRendered = true;
             updateDP(activeTab);
             renderNavBar();
@@ -1244,9 +1231,11 @@
             if (window.lucide && typeof window.lucide.createIcons === 'function') window.lucide.createIcons();
             initDynamicFavicon();
 
-            // Reveal only the fully initialized application. No intermediate loader
-            // element or half-rendered page is shown to the user.
+            // Keep compatibility with the existing ready-state class without hiding the app.
             requestAnimationFrame(() => app.classList.add('is-ready'));
+
+            // Start cloud synchronization only after the first frame is painted.
+            requestAnimationFrame(() => requestAnimationFrame(() => syncCloudLinks()));
 
             // Decorative wallpaper is intentionally outside the critical startup path.
             const loadWallpaper = () => fetchDailyWallpaper();
