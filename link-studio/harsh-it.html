@@ -186,8 +186,13 @@
             100% { transform: translate(-50%, -50%) rotate(360deg); } 
         }
 
-        .bg-luxury-fluid { background-color: #030108; overflow: hidden; animation: hueShift4s 4s linear infinite; }
-        .luxury-orb { position: absolute; border-radius: 50%; filter: blur(90px); animation: orbFloat 20s infinite ease-in-out alternate; opacity: 0.5; }
+        .bg-luxury-fluid {
+            background-color: #030108; overflow: hidden;
+            background-image: linear-gradient(135deg, #030108, #170923, #071827, #030108);
+            background-size: 300% 300%;
+            animation: gradientMix4s 18s ease-in-out infinite;
+        }
+        .luxury-orb { position: absolute; border-radius: 50%; filter: blur(58px); animation: orbFloat 24s infinite ease-in-out alternate; opacity: 0.38; }
         .orb-1 { width: 55vw; height: 55vw; background: #3b0764; top: -20%; left: -10%; } 
         .orb-2 { width: 45vw; height: 45vw; background: #831843; bottom: -10%; right: -20%; animation-delay: -5s; } 
         .orb-3 { width: 50vw; height: 50vw; background: #0f172a; top: 30%; left: 40%; animation-delay: -10s; } 
@@ -200,12 +205,19 @@
         
         .pb-safe { padding-bottom: max(5rem, env(safe-area-inset-bottom, 2rem)); }
         .smooth-scroll { -webkit-overflow-scrolling: touch; scroll-behavior: smooth; }
-        .glass-card { background: rgba(15, 12, 20, 0.45); backdrop-filter: blur(40px); -webkit-backdrop-filter: blur(40px); border: 1px solid rgba(255, 255, 255, 0.2); box-shadow: 0 0 30px rgba(255, 0, 122, 0.2), inset 0 0 20px rgba(255, 255, 255, 0.05); animation: hueShift4s 4s linear infinite; }
+        .glass-card {
+            background: linear-gradient(120deg, rgba(15, 12, 20, 0.58), rgba(28, 12, 34, 0.48), rgba(8, 24, 34, 0.52));
+            background-size: 220% 220%;
+            backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 0 0 24px rgba(255, 0, 122, 0.16), inset 0 0 16px rgba(255, 255, 255, 0.05);
+            animation: gradientMix4s 12s ease-in-out infinite;
+        }
         
-        .input-glass { background: rgba(0, 0, 0, 0.3); border: 1px solid rgba(255, 255, 255, 0.15); border-left: 4px solid #ff007a; transition: all 0.4s ease; box-shadow: inset 0 2px 10px rgba(0,0,0,0.5); animation: hueShift4s 4s linear infinite; }
+        .input-glass { background: rgba(0, 0, 0, 0.3); border: 1px solid rgba(255, 255, 255, 0.15); border-left: 4px solid #ff007a; transition: background-color 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease; box-shadow: inset 0 2px 10px rgba(0,0,0,0.5); }
         .input-glass:focus { background: rgba(0, 0, 0, 0.5); border-color: rgba(255, 255, 255, 0.3); border-left-color: #00d2ff; box-shadow: inset 0 2px 10px rgba(0,0,0,0.5), 0 0 20px rgba(0, 210, 255, 0.3); outline: none; }
         
-        .gradient-text-sexy { background: linear-gradient(to right, #ff007a, #7928ca, #00d2ff, #10b981, #ff007a); background-size: 200% auto; -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; animation: gradientMix4s 4s linear infinite; }
+        .gradient-text-sexy { background: linear-gradient(to right, #ff007a, #7928ca, #00d2ff, #10b981, #ff007a); background-size: 200% auto; -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; animation: gradientMix4s 8s linear infinite; }
         
         .btn-action-sexy { position: relative; background: #050505; color: #fff; overflow: hidden; transition: all 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94); border: none; z-index: 1; }
         .btn-action-sexy::before { content: ''; position: absolute; inset: -2px; z-index: -2; background: linear-gradient(90deg, #ff007a, #7928ca, #00d2ff, #10b981, #ff007a); background-size: 200% auto; animation: gradientMix4s 4s linear infinite; }
@@ -216,13 +228,14 @@
         .btn-action-sexy.btn-success::before { background: linear-gradient(90deg, #10b981, #059669, #10b981); animation: none; }
         .btn-action-sexy.btn-error::before { background: linear-gradient(90deg, #ef4444, #b91c1c, #ef4444); animation: none; }
         
-        .btn-active-sexy { background: linear-gradient(135deg, rgba(255, 0, 122, 0.25), rgba(121, 40, 202, 0.25), rgba(0, 210, 255, 0.25)); border: 1px solid rgba(255, 255, 255, 0.3); color: #fff; box-shadow: 0 0 20px rgba(121, 40, 202, 0.2); background-size: 200% 200%; animation: gradientMix4s 4s ease infinite, hueShift4s 4s linear infinite; }
+        .btn-active-sexy { background: linear-gradient(135deg, rgba(255, 0, 122, 0.25), rgba(121, 40, 202, 0.25), rgba(0, 210, 255, 0.25)); border: 1px solid rgba(255, 255, 255, 0.3); color: #fff; box-shadow: 0 0 20px rgba(121, 40, 202, 0.2); background-size: 200% 200%; animation: gradientMix4s 8s ease infinite; }
         .btn-inactive-sexy { background: rgba(0, 0, 0, 0.4); border: 1px solid rgba(255, 255, 255, 0.15); color: rgba(255, 255, 255, 0.4); box-shadow: inset 0 2px 5px rgba(0,0,0,0.3); transition: all 0.4s ease; }
         .btn-inactive-sexy:hover { background: rgba(255, 255, 255, 0.05); color: rgba(255, 255, 255, 0.6); border-color: rgba(0, 210, 255, 0.5); animation: hueShift4s 4s linear infinite; }
         
         .tab-indicator-sexy { background: linear-gradient(90deg, #ff007a, #7928ca, #00d2ff, #ff007a); background-size: 200% auto; animation: gradientMix4s 4s linear infinite; transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1); border: none; box-shadow: 0 0 15px rgba(121, 40, 202, 0.4); }
         .dynamic-color-shift { background: linear-gradient(to right, #ff007a, #7928ca, #00d2ff, #10b981, #ff007a); background-size: 200% auto; -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; animation: gradientMix4s 4s linear infinite; }
-        .dynamic-icon-shift, .lucide { animation: hueShift4s 4s linear infinite; }
+        .dynamic-icon-shift { animation: gradientMix4s 8s ease-in-out infinite; }
+        .lucide { animation: none; }
         .tab-indicator { transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1); }
         
         select.input-glass { cursor: pointer; appearance: none; padding-right: 40px; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='rgba(255,255,255,0.5)' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 16px center; }
@@ -231,6 +244,13 @@
         .database-viewport { border: 1px solid rgba(255,255,255,0.08); border-radius: 24px; overflow: hidden; background: #fff; height: 70vh; min-height: 500px; width: 100%; }
         .database-viewport iframe { width: 100%; height: 100%; border: none; }
         
+        @media (max-width: 640px) {
+            .luxury-orb { filter: blur(44px); opacity: 0.3; }
+            .glass-card { backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; transition-duration: .01ms !important; }
+        }
         .shake-error { animation: shake 0.4s cubic-bezier(.36,.07,.19,.97) both; }
         @keyframes shake { 10%, 90% { transform: translate3d(-1px, 0, 0); } 20%, 80% { transform: translate3d(2px, 0, 0); } 30%, 50%, 70% { transform: translate3d(-4px, 0, 0); } 40%, 60% { transform: translate3d(4px, 0, 0); } }
     
@@ -250,24 +270,6 @@
         .category-access-submit{background:#dce7ff;border:1px solid #dce7ff;color:#142039}
         @media(prefers-reduced-motion:no-preference){.category-access-dialog[open]{animation:accessDialogIn .18s ease-out}@keyframes accessDialogIn{from{opacity:0;transform:translateY(8px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}}
 
-        /* Performance: keep the visual identity but avoid continuously repainting large GPU-heavy layers. */
-        .bg-luxury-fluid { animation: none !important; filter: none !important; }
-        .luxury-orb { animation: none !important; filter: blur(56px); opacity: .28; }
-        .glass-card { animation: none !important; backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
-        .input-glass { animation: none !important; }
-        .dynamic-icon-shift, .lucide { animation: none !important; }
-        .animate-gradient-text, .gradient-text-sexy, .dynamic-color-shift {
-            animation: none !important;
-            background-position: 50% center;
-        }
-        .logo-img { transition: opacity .18s ease; }
-        @media (max-width: 640px) {
-            .luxury-orb { filter: blur(38px); opacity: .2; }
-            .glass-card { backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
-        }
-        @media (prefers-reduced-motion: reduce) {
-            *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; transition-duration: .01ms !important; }
-        }
     </style>
 </head>
  
@@ -1148,7 +1150,7 @@
         }
 
         function initDynamicFavicon() {
-            // A static favicon avoids rewriting an SVG data URL ten times per second.
+            // Keep the same colorful HR mark without a timer rewriting the favicon.
             const favicon = document.getElementById('dynamic-favicon');
             if (favicon) favicon.href = "data:image/svg+xml," + encodeURIComponent(
                 "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text x='50' y='75' font-family='sans-serif' font-size='65' font-weight='bold' text-anchor='middle'><tspan fill='#22c55e'>H</tspan><tspan fill='#ec4899'>R</tspan></text></svg>"
