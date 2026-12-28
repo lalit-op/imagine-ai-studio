@@ -544,30 +544,85 @@
             TAB_DATA[name] = linkRowsToCards(await response.json());
             unlockedCategories.add(name);
         }
-        async function syncCloudLinks(){
-            try {
-                const response = await fetch("/api/public-categories", {cache:"no-store"});
-                if(!response.ok) return;
-                const rows = await response.json();
-                if(!Array.isArray(rows)) return;
-                const next = {Embedded: TAB_DATA.Embedded || []};
-                categoryAccess.clear();
-                for(const category of rows) {
-                    if(!category || typeof category.name !== "string") continue;
-                    next[category.name] = [];
-                    categoryAccess.set(category.name, {locked: !!category.locked});
-                }
-                Object.keys(TAB_DATA).forEach(key => { if(key !== "Embedded") delete TAB_DATA[key]; });
-                Object.assign(TAB_DATA, next);
-                tabs = Object.keys(TAB_DATA);
-                if(!tabs.includes(activeTab)) activeTab = tabs[0] || "Embedded";
-                for(const category of rows) {
-                    if(!category.locked || unlockedCategories.has(category.name)) {
-                        try { await loadCategoryLinks(category.name); } catch(e) { console.warn("Could not sync category", category.name, e); }
+        // Cloud refresh is single-flight and throttled so focus events cannot
+        // repeatedly rebuild the page while the user is interacting with it.
+        let cloudSyncPromise = null;
+        let lastCloudSyncAt = 0;
+        function syncCloudLinks() {
+            if (cloudSyncPromise) return cloudSyncPromise;
+            if (Date.now() - lastCloudSyncAt < 15000) return Promise.resolve();
+
+            const run = (async () => {
+                try {
+                    const response = await fetch("/api/public-categories", { cache: "no-store" });
+                    if (!response.ok) return;
+                    const rows = await response.json();
+                    if (!Array.isArray(rows)) return;
+
+                    const next = { Embedded: TAB_DATA.Embedded || [] };
+                    const nextAccess = new Map();
+                    const categories = rows.filter(category =>
+                        category && typeof category.name === "string" && category.name.trim()
+                    );
+
+                    categories.forEach(category => {
+                        next[category.name] = [];
+                        nextAccess.set(category.name, { locked: !!category.locked });
+                    });
+
+                    // Fetch category data concurrently instead of serially waiting
+                    // for every category before the UI can settle.
+                    await Promise.all(categories.map(async category => {
+                        if (category.locked && !unlockedCategories.has(category.name)) return;
+                        try {
+                            const linksResponse = await fetch(
+                                LINK_API + "?category=" + encodeURIComponent(category.name),
+                                { cache: "no-store", credentials: "same-origin" }
+                            );
+                            if (!linksResponse.ok) return;
+                            next[category.name] = linkRowsToCards(await linksResponse.json());
+                            unlockedCategories.add(category.name);
+                        } catch (error) {
+                            console.warn("Could not sync category", category.name, error);
+                        }
+                    }));
+
+                    const previousData = JSON.stringify(TAB_DATA);
+                    const previousTabs = JSON.stringify(tabs);
+                    const previousAccess = JSON.stringify(Array.from(categoryAccess.entries()));
+                    const nextTabs = Object.keys(next);
+                    const nextAccessSnapshot = JSON.stringify(Array.from(nextAccess.entries()));
+                    const changed = previousData !== JSON.stringify(next) ||
+                        previousTabs !== JSON.stringify(nextTabs) ||
+                        previousAccess !== nextAccessSnapshot;
+
+                    Object.keys(TAB_DATA).forEach(key => {
+                        if (key !== "Embedded") delete TAB_DATA[key];
+                    });
+                    Object.assign(TAB_DATA, next);
+                    categoryAccess.clear();
+                    nextAccess.forEach((value, key) => categoryAccess.set(key, value));
+                    tabs = nextTabs;
+
+                    const previousActiveTab = activeTab;
+                    if (!tabs.includes(activeTab)) activeTab = tabs[0] || "Embedded";
+
+                    // Do not touch the DOM when the server returned the same data.
+                    if (changed) {
+                        renderNavBar();
+                        if (previousActiveTab !== activeTab) updateDP(activeTab);
+                        renderContent();
                     }
+                } catch (error) {
+                    console.warn("Cloud categories unavailable", error);
                 }
-                renderNavBar(); updateDP(activeTab); renderContent();
-            } catch(e) { console.warn("Cloud categories unavailable",e); }
+            })();
+
+            cloudSyncPromise = run.finally(() => {
+                lastCloudSyncAt = Date.now();
+                cloudSyncPromise = null;
+            });
+            return cloudSyncPromise;
         }
         let tabs = Object.keys(TAB_DATA);
         let activeTab = tabs[0];
@@ -643,9 +698,10 @@
             
             nav.innerHTML = html;
 
-            nav.addEventListener('touchstart', resetNavTimer, { passive: true });
-            nav.addEventListener('touchmove', resetNavTimer, { passive: true });
-            nav.addEventListener('mousemove', resetNavTimer, { passive: true });
+            // Assign handlers instead of stacking duplicate listeners on every render.
+            nav.ontouchstart = resetNavTimer;
+            nav.ontouchmove = resetNavTimer;
+            nav.onmousemove = resetNavTimer;
         }
 
         function renderContent() {
@@ -964,7 +1020,7 @@
             if (!syncHubInitialized) {
                 initLogic();
                 syncHubInitialized = true;
-                lucide.createIcons();
+                if (window.lucide && typeof window.lucide.createIcons === 'function') window.lucide.createIcons();
             }
             
             if (window.location.pathname !== '/os') {
@@ -1095,7 +1151,7 @@
             }
             
             btn.innerHTML = '<span>Syncing...</span> <i data-lucide="loader-2" class="w-4 h-4 animate-spin relative z-10"></i>'; 
-            lucide.createIcons();
+            if (window.lucide && typeof window.lucide.createIcons === 'function') window.lucide.createIcons();
             btn.classList.add('opacity-75', 'pointer-events-none');
             
             if(API === "YOUR_API_ENDPOINT_HERE") {
@@ -1108,7 +1164,7 @@
                     setTimeout(() => {
                         btn.innerHTML = '<span>Send it</span> <i data-lucide="rocket" class="w-4 h-4 relative z-10"></i>'; 
                         btn.classList.remove('btn-success', 'opacity-75', 'pointer-events-none');
-                        lucide.createIcons();
+                        if (window.lucide && typeof window.lucide.createIcons === 'function') window.lucide.createIcons();
                         document.getElementById('info').value = ""; 
                         msg.innerText = "";
                     }, 3000);
@@ -1125,7 +1181,7 @@
                 setTimeout(() => {
                     btn.innerHTML = '<span>Send it</span> <i data-lucide="rocket" class="w-4 h-4 relative z-10"></i>'; 
                     btn.classList.remove('btn-success', 'opacity-75', 'pointer-events-none');
-                    lucide.createIcons();
+                    if (window.lucide && typeof window.lucide.createIcons === 'function') window.lucide.createIcons();
                     document.getElementById('info').value = ""; 
                     msg.innerText = "";
                 }, 3000);
@@ -1137,7 +1193,7 @@
                 setTimeout(() => {
                     btn.innerHTML = '<span>Send it</span> <i data-lucide="rocket" class="w-4 h-4 relative z-10"></i>'; 
                     btn.classList.remove('btn-error', 'opacity-75', 'pointer-events-none');
-                    lucide.createIcons();
+                    if (window.lucide && typeof window.lucide.createIcons === 'function') window.lucide.createIcons();
                     msg.innerText = "";
                 }, 3000);
             });
@@ -1179,7 +1235,7 @@
             renderNavBar(); 
             renderContent(); 
             // Render the interface first; wallpaper is decorative and must never delay first paint.
-            lucide.createIcons(); 
+            if (window.lucide && typeof window.lucide.createIcons === 'function') window.lucide.createIcons(); 
             initDynamicFavicon();
             const hideStartupLoader = () => {
                 const loader = document.getElementById('startup-loader');
@@ -1209,10 +1265,18 @@
                 if (!isNavOpen) toggleNav();
             }, 500);
 
+            // Move the existing banner after its initial display period.
+            // This avoids replacing the whole content tree (and restarting animations).
             setTimeout(() => {
                 isBannerAtTop = false;
                 if (activeTab === "Home") {
-                    renderContent(); 
+                    const banner = document.getElementById('inline-banner-wrapper');
+                    const container = document.getElementById('content-container');
+                    if (banner && container) {
+                        banner.classList.remove('mb-6', 'mt-2');
+                        banner.classList.add('mt-4', 'mb-8');
+                        container.appendChild(banner);
+                    }
                 }
             }, 6000);
         });
