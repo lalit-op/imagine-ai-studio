@@ -544,8 +544,9 @@
             TAB_DATA[name] = linkRowsToCards(await response.json());
             unlockedCategories.add(name);
         }
-        // Cloud refresh is single-flight and throttled so focus events cannot
-        // repeatedly rebuild the page while the user is interacting with it.
+        // Cloud refresh is single-flight and throttled. Initial data is loaded
+        // before the first real render so users never see an empty intermediate UI.
+        let appHasRendered = false;
         let cloudSyncPromise = null;
         let lastCloudSyncAt = 0;
         function syncCloudLinks() {
@@ -608,7 +609,7 @@
                     if (!tabs.includes(activeTab)) activeTab = tabs[0] || "Embedded";
 
                     // Do not touch the DOM when the server returned the same data.
-                    if (changed) {
+                    if (changed && appHasRendered) {
                         renderNavBar();
                         if (previousActiveTab !== activeTab) updateDP(activeTab);
                         renderContent();
@@ -739,7 +740,7 @@
                     <div class="relative w-full max-w-2xl mx-auto float-small group" style="animation-delay: ${i * 0.05}s">
                         <div class="running-border-container theme-${(i % 6) + 1}">
                             <div class="running-border-inner">
-                                <a href="${escapeLinkHTML(l.url)}" class="relative z-10 flex items-center justify-between no-underline text-white w-full rounded-full hover:bg-white/5 p-2.5 sm:px-3 py-2.5">
+                                <a href="${escapeLinkHTML(l.url)}" target="_blank" rel="noopener noreferrer" class="relative z-10 flex items-center justify-between no-underline text-white w-full rounded-full hover:bg-white/5 p-2.5 sm:px-3 py-2.5">
                                     <div class="logo-container" style="--theme-color: ${color}">
                                         <div class="logo-glow"></div>
                                         <img loading="lazy" decoding="async" src="https://logo.clearbit.com/${domain}" class="logo-img" onerror="this.src='https://www.google.com/s2/favicons?domain=${domain}&sz=128'; this.onerror=function(){this.style.display='none'; this.nextElementSibling.style.display='block';}">
@@ -977,7 +978,16 @@
         }
 
         window.navTo = function(url) {
-            window.location.href = url;
+            try {
+                const destination = new URL(url, window.location.href);
+                if (destination.origin === window.location.origin) {
+                    window.location.assign(destination.href);
+                } else {
+                    window.open(destination.href, '_blank', 'noopener,noreferrer');
+                }
+            } catch (error) {
+                console.warn("Invalid navigation URL", error);
+            }
         };
 
         function fireCrackers(e) {
@@ -1229,25 +1239,30 @@
             );
         }
 
-        document.addEventListener('DOMContentLoaded', () => {
-            syncCloudLinks();
-            window.addEventListener('focus', syncCloudLinks); 
-            renderNavBar(); 
-            renderContent(); 
-            // Render the interface first; wallpaper is decorative and must never delay first paint.
-            if (window.lucide && typeof window.lucide.createIcons === 'function') window.lucide.createIcons(); 
-            initDynamicFavicon();
+        document.addEventListener('DOMContentLoaded', async () => {
+            const loader = document.getElementById('startup-loader');
             const hideStartupLoader = () => {
-                const loader = document.getElementById('startup-loader');
                 if (loader) loader.classList.add('is-hidden');
             };
+
+            // Wait for the category/link snapshot before rendering the actual page.
+            // syncCloudLinks handles API failures and leaves the safe local shell intact.
+            await syncCloudLinks();
+            appHasRendered = true;
+            renderNavBar();
+            renderContent();
+            window.addEventListener('focus', syncCloudLinks);
+
+            if (window.lucide && typeof window.lucide.createIcons === 'function') window.lucide.createIcons();
+            initDynamicFavicon();
+
+            // Hide the splash only after the populated UI has reached the screen.
             requestAnimationFrame(() => requestAnimationFrame(hideStartupLoader));
-            // Load the optional daily wallpaper only after the first screen is visible.
+
+            // Decorative wallpaper is intentionally outside the critical startup path.
             const loadWallpaper = () => fetchDailyWallpaper();
             if ('requestIdleCallback' in window) requestIdleCallback(loadWallpaper, { timeout: 1800 });
             else setTimeout(loadWallpaper, 900);
-            // Safety fallback: never leave the loading layer covering a usable page.
-            setTimeout(hideStartupLoader, 1400); 
             
             if (window.location.pathname === "/os" || window.location.pathname.endsWith("/os")) {
                 openOSSystem();
