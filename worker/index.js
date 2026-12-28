@@ -32,10 +32,11 @@ async function ensureSchema(db) {
     db.prepare("CREATE TABLE IF NOT EXISTS link_categories(name TEXT PRIMARY KEY, password_salt TEXT, password_hash TEXT, position INTEGER NOT NULL DEFAULT 0, created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)"),
     db.prepare("CREATE TABLE IF NOT EXISTS category_sessions(token_hash TEXT PRIMARY KEY, category TEXT NOT NULL, expires INTEGER NOT NULL)"),
     db.prepare("CREATE TABLE IF NOT EXISTS category_login_limit(category TEXT NOT NULL, client TEXT NOT NULL, attempts INTEGER NOT NULL, expires INTEGER NOT NULL, PRIMARY KEY(category, client))"),
-    db.prepare("CREATE TABLE IF NOT EXISTS apks(id TEXT PRIMARY KEY, name TEXT NOT NULL, version TEXT NOT NULL, filename TEXT NOT NULL, object_key TEXT NOT NULL UNIQUE, size INTEGER NOT NULL, created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)"),
+    db.prepare("CREATE TABLE IF NOT EXISTS apks(id TEXT PRIMARY KEY, name TEXT NOT NULL, version TEXT NOT NULL, filename TEXT NOT NULL, object_key TEXT NOT NULL UNIQUE, size INTEGER NOT NULL, release_id TEXT, asset_id INTEGER, download_url TEXT, created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)"),
     db.prepare("INSERT OR IGNORE INTO link_categories(name, position) VALUES('Home',0), ('Music',1), ('Shop',2), ('Stocks',3), ('Useful',4), ('Social',5), ('Links',6)"),
     db.prepare("INSERT OR IGNORE INTO link_categories(name, position) SELECT DISTINCT category, 100 FROM hr_links WHERE trim(category) <> ''")
   ]);
+  for (const sql of ["ALTER TABLE apks ADD COLUMN release_id TEXT", "ALTER TABLE apks ADD COLUMN asset_id INTEGER", "ALTER TABLE apks ADD COLUMN download_url TEXT"]) { try { await db.prepare(sql).run(); } catch (error) { if (!String(error).toLowerCase().includes("duplicate column")) throw error; } }
 }
 async function validLink(db, b) {
   try {
@@ -64,24 +65,16 @@ export default {
       const url = new URL(request.url), path = url.pathname, method = request.method, db = env.DB, now = Date.now();
       await ensureSchema(db);
 
-      // Public APK catalog and downloads. APK files are stored in the bound R2 bucket.
+      // Public APK catalog and redirects to GitHub Release assets.
       if (path === "/api/public-apks" && method === "GET") {
-        const rows = await db.prepare("SELECT id, name, version, filename, size, created_at FROM apks ORDER BY created_at DESC").all();
+        const rows = await db.prepare("SELECT id, name, version, filename, size, download_url, created_at FROM apks ORDER BY created_at DESC").all();
         return json(rows.results);
       }
       const apkDownloadId = path.startsWith("/apk/") ? path.slice(5) : "";
       if (/^[a-f0-9-]{36}$/.test(apkDownloadId) && method === "GET") {
-        if (!env.APK_BUCKET) return json({ detail: "APK storage is not configured" }, 503);
-        const row = await db.prepare("SELECT object_key, filename, size FROM apks WHERE id = ?").bind(apkDownloadId).first();
-        if (!row) return json({ detail: "APK not found" }, 404);
-        const object = await env.APK_BUCKET.get(row.object_key);
-        if (!object) return json({ detail: "APK file is missing from storage" }, 404);
-        return new Response(object.body, { headers: {
-          "Content-Type": "application/vnd.android.package-archive",
-          "Content-Disposition": 'attachment; filename="' + row.filename.replace(/[^A-Za-z0-9._-]/g, "_") + '"',
-          "Content-Length": String(row.size),
-          "Cache-Control": "public, max-age=3600"
-        }});
+        const row = await db.prepare("SELECT download_url FROM apks WHERE id = ?").bind(apkDownloadId).first();
+        if (!row || !row.download_url) return json({ detail: "APK not found" }, 404);
+        return Response.redirect(row.download_url, 302);
       }
 
       if (path === "/api/public-categories" && method === "GET") {
@@ -151,31 +144,59 @@ export default {
       }
 
       if (path === "/api/apks" && method === "GET") {
-        const rows = await db.prepare("SELECT id, name, version, filename, size, created_at FROM apks ORDER BY created_at DESC").all();
+        const rows = await db.prepare("SELECT id, name, version, filename, size, download_url, created_at FROM apks ORDER BY created_at DESC").all();
         return json(rows.results);
       }
       if (path === "/api/apks" && method === "POST") {
-        if (!env.APK_BUCKET) return json({ detail: "APK storage is not configured. Bind the R2 bucket as APK_BUCKET." }, 503);
+        if (typeof env.GITHUB_TOKEN !== "string" || !env.GITHUB_TOKEN) return json({ detail: "GitHub storage is not configured. Add the GITHUB_TOKEN Worker secret first." }, 503);
         const name = (request.headers.get("X-APK-Name") || "").trim().slice(0, 100);
         const version = (request.headers.get("X-APK-Version") || "").trim().slice(0, 40);
-        const filename = decodeURIComponent(request.headers.get("X-APK-Filename") || "application.apk").replace(/[^A-Za-z0-9._-]/g, "_").slice(0, 120);
+        let filename = "application.apk";
+        try { filename = decodeURIComponent(request.headers.get("X-APK-Filename") || filename); } catch {}
+        filename = filename.replace(/[^A-Za-z0-9._-]/g, "_").slice(0, 120);
         const size = Number(request.headers.get("Content-Length") || 0);
         if (!name || !version || !filename.toLowerCase().endsWith(".apk")) return json({ detail: "Enter an app name, version and valid .apk file." }, 400);
         if (!size || size > 100 * 1024 * 1024) return json({ detail: "APK must be larger than 0 bytes and no more than 100 MB." }, 413);
-        const id = crypto.randomUUID(), objectKey = "apks/" + id + "/" + filename;
-        await env.APK_BUCKET.put(objectKey, request.body, { httpMetadata: { contentType: "application/vnd.android.package-archive" }, customMetadata: { name, version, filename } });
+        const apiHeaders = { "Authorization": "Bearer " + env.GITHUB_TOKEN, "Accept": "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28" };
+        const id = crypto.randomUUID(), tag = "apk-" + id;
+        const releaseResponse = await fetch("https://api.github.com/repos/lalit-op/imagine-ai-studio/releases", {
+          method: "POST", headers: { ...apiHeaders, "Content-Type": "application/json" },
+          body: JSON.stringify({ tag_name: tag, name: name + " " + version, body: "APK published from Imagine AI Studio.", draft: false, prerelease: false })
+        });
+        const release = await releaseResponse.json().catch(() => ({}));
+        if (!releaseResponse.ok || !release.upload_url || !release.id) return json({ detail: release.message || "GitHub could not create the APK release. Check token permissions." }, 502);
+        const uploadUrl = release.upload_url.replace(/\{.*$/, "") + "?name=" + encodeURIComponent(filename);
+        const uploadResponse = await fetch(uploadUrl, {
+          method: "POST", headers: { ...apiHeaders, "Content-Type": "application/vnd.android.package-archive", "Content-Length": String(size) },
+          body: request.body
+        });
+        const asset = await uploadResponse.json().catch(() => ({}));
+        if (!uploadResponse.ok || !asset.id || !asset.browser_download_url) {
+          await fetch("https://api.github.com/repos/lalit-op/imagine-ai-studio/releases/" + release.id, { method: "DELETE", headers: apiHeaders }).catch(() => {});
+          return json({ detail: asset.message || "GitHub could not upload the APK asset." }, 502);
+        }
+        const downloadUrl = asset.browser_download_url;
         try {
-          await db.prepare("INSERT INTO apks(id,name,version,filename,object_key,size) VALUES(?,?,?,?,?,?)")
-            .bind(id, name, version, filename, objectKey, size).run();
-        } catch (error) { await env.APK_BUCKET.delete(objectKey); throw error; }
-        return json({ ok: true, id });
+          await db.prepare("INSERT INTO apks(id,name,version,filename,object_key,size,release_id,asset_id,download_url) VALUES(?,?,?,?,?,?,?,?,?)")
+            .bind(id, name, version, filename, "github-release:" + release.id, size, String(release.id), asset.id, downloadUrl).run();
+        } catch (error) {
+          await fetch("https://api.github.com/repos/lalit-op/imagine-ai-studio/releases/assets/" + asset.id, { method: "DELETE", headers: apiHeaders }).catch(() => {});
+          await fetch("https://api.github.com/repos/lalit-op/imagine-ai-studio/releases/" + release.id, { method: "DELETE", headers: apiHeaders }).catch(() => {});
+          throw error;
+        }
+        return json({ ok: true, id, download_url: downloadUrl });
       }
       const apkAdminId = path.startsWith("/api/apks/") ? path.slice(10) : "";
       if (/^[a-f0-9-]{36}$/.test(apkAdminId) && method === "DELETE") {
-        if (!env.APK_BUCKET) return json({ detail: "APK storage is not configured" }, 503);
-        const row = await db.prepare("SELECT object_key FROM apks WHERE id = ?").bind(apkAdminId).first();
+        if (typeof env.GITHUB_TOKEN !== "string" || !env.GITHUB_TOKEN) return json({ detail: "GitHub storage is not configured." }, 503);
+        const row = await db.prepare("SELECT release_id, asset_id FROM apks WHERE id = ?").bind(apkAdminId).first();
         if (!row) return json({ detail: "APK not found" }, 404);
-        await env.APK_BUCKET.delete(row.object_key);
+        const headers = { "Authorization": "Bearer " + env.GITHUB_TOKEN, "Accept": "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28" };
+        if (row.asset_id) {
+          const removed = await fetch("https://api.github.com/repos/lalit-op/imagine-ai-studio/releases/assets/" + row.asset_id, { method: "DELETE", headers });
+          if (!removed.ok && removed.status !== 404) return json({ detail: "GitHub could not delete the APK asset." }, 502);
+        }
+        if (row.release_id) await fetch("https://api.github.com/repos/lalit-op/imagine-ai-studio/releases/" + row.release_id, { method: "DELETE", headers });
         await db.prepare("DELETE FROM apks WHERE id = ?").bind(apkAdminId).run();
         return json({ ok: true });
       }
