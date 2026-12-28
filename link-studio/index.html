@@ -67,7 +67,7 @@ button,input,select{font:inherit}button{cursor:pointer}button:disabled{opacity:.
         <div class="import-row"><input type="file" id="file" accept=".json,application/json"><button id="import" class="btn small">Import JSON</button><button id="seed" class="btn small">Import original links</button></div>
       </section>
       <section class="card" id="apkManager">
-        <div class="section-head"><div><h2>APK Manager</h2><p>Upload Android APK files to Cloudflare R2 and publish direct downloads.</p></div><span class="eyebrow">App distribution</span></div>
+        <div class="section-head"><div><h2>APK Manager</h2><p>Publish APK files as GitHub Release assets and provide public download links.</p></div><span class="eyebrow">App distribution</span></div>
         <form id="apkForm" style="margin-top:16px">
           <div class="grid-form">
             <div class="field"><label for="apkName">Application name</label><input id="apkName" maxlength="100" required placeholder="e.g. HR Read"></div>
@@ -141,7 +141,7 @@ $("apkForm").addEventListener("submit", async event => {
   const state=$("apkStatus"), btn=$("apkUploadButton");
   if(!file || !file.name.toLowerCase().endsWith(".apk")) { state.textContent="Choose a valid .apk file."; return; }
   if(file.size===0 || file.size>100*1024*1024) { state.textContent="APK must be 100 MB or smaller."; return; }
-  btn.disabled=true; btn.textContent="Uploading…"; state.textContent="Uploading APK to secure object storage…";
+  btn.disabled=true; btn.textContent="Uploading…"; state.textContent="Uploading APK to GitHub Releases…";
   try {
     const response=await fetch("/api/apks",{method:"POST",credentials:"same-origin",headers:{
       "Content-Type":"application/vnd.android.package-archive",
