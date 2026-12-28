@@ -28,7 +28,7 @@ button,input,select{font:inherit}button{cursor:pointer}button:disabled{opacity:.
   <div class="card login-card">
     <div class="brand"><div class="mark">HR</div><div><h1>HR Link Studio</h1><p>Private link management workspace</p></div></div>
     <div style="height:25px"></div><h2>Welcome back</h2><p>Sign in to manage your links and protected categories.</p>
-    <form id="signin"><div class="field"><label for="password">Admin password</label><input id="password" type="password" autocomplete="current-password" required placeholder="Enter your admin password"></div><button class="btn primary" style="width:100%">Sign in securely</button></form>
+    <p id="loginStatus" class="status" role="status"></p><form id="signin"><div class="field"><label for="password">Admin password</label><input id="password" type="password" autocomplete="current-password" required placeholder="Enter your admin password"></div><button class="btn primary" style="width:100%">Sign in securely</button></form>
   </div>
 </section>
 <div id="app" class="wrap" hidden>
@@ -92,7 +92,7 @@ const api = async (path, method = "GET", body) => {
   if (!response.ok) { const error = new Error(data.detail || "Request failed"); error.status = response.status; throw error; }
   return data;
 };
-function status(message, error = false) { $("status").textContent = message || ""; $("status").classList.toggle("error", error); }
+function status(message, error = false) { $("status").textContent = message || ""; $("status").classList.toggle("error", error); if ($("loginStatus")) { $("loginStatus").textContent = message || ""; $("loginStatus").classList.toggle("error", error); } }
 function button(label, cls, action) { const b = document.createElement("button"); b.type = "button"; b.className = "btn small " + (cls || ""); b.textContent = label; b.addEventListener("click", action); return b; }
 function updateSelects() {
   const old = $("category").value;
