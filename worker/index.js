@@ -137,8 +137,8 @@ export default {
       if (path === "/api/categories" && method === "POST") {
         const body = await request.json().catch(() => ({}));
         const name = typeof body.name === "string" ? body.name.trim() : "";
-        if (!categoryName(name) || !Number.isSafeInteger(body.position ?? 0) || (body.password && (typeof body.password !== "string" || body.password.length < 8)))
-          return json({ detail: "Use a category name of 1–32 letters/numbers and an optional password of at least 8 characters." }, 400);
+        if (!categoryName(name) || !Number.isSafeInteger(body.position ?? 0) || (body.password && (typeof body.password !== "string" || body.password.length < 4)))
+          return json({ detail: "Use a category name of 1–32 letters/numbers and an optional password of at least 4 characters." }, 400);
         const duplicate = await db.prepare("SELECT 1 FROM link_categories WHERE lower(name) = lower(?)").bind(name).first();
         if (duplicate) return json({ detail: "That category already exists" }, 409);
         let salt = null, digest = null;
@@ -162,7 +162,7 @@ export default {
           const changes = [];
           let salt, digest;
           if (typeof body.password === "string" && body.password.length) {
-            if (body.password.length < 8) return json({ detail: "Category passwords must be at least 8 characters" }, 400);
+            if (body.password.length < 4) return json({ detail: "Category passwords must be at least 4 characters" }, 400);
             salt = randomToken().slice(0, 32); digest = await passwordDigest(body.password, salt);
           } else if (body.clear_password === true) { salt = null; digest = null; }
           else {
@@ -241,6 +241,7 @@ export default {
       }
       return json({ detail: "Not found" }, 404);
     } catch (error) {
+      console.error("Worker request failed:", error);
       return json({ detail: "Request failed. Check Worker configuration." }, 500);
     }
   }
