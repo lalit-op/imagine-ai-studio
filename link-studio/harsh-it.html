@@ -637,65 +637,49 @@
                     const rows = await response.json();
                     if (!Array.isArray(rows)) return;
 
-                    const next = { Embedded: TAB_DATA.Embedded || [] };
-                    const nextAccess = new Map();
                     const categories = rows.filter(category =>
                         category && typeof category.name === "string" && category.name.trim()
                     );
+                    const nextTabs = categories.map(category => category.name);
+                    const nextAccess = new Map(categories.map(category =>
+                        [category.name, { locked: !!category.locked }]
+                    ));
+                    const previousActiveTab = activeTab;
 
-                    categories.forEach(category => {
-                        next[category.name] = [];
-                        nextAccess.set(category.name, { locked: !!category.locked });
-                    });
-
-                    // Fetch category data concurrently instead of serially waiting
-                    // for every category before the UI can settle.
-                    await Promise.all(categories.map(async category => {
-                        if (category.locked && !unlockedCategories.has(category.name)) return;
-                        try {
-                            const linksResponse = await fetch(
-                                LINK_API + "?category=" + encodeURIComponent(category.name),
-                                { cache: "no-store", credentials: "same-origin" }
-                            );
-                            if (!linksResponse.ok) {
-                                // A password may have been added or changed in the manager
-                                // while this page was already open. Drop stale client unlock state.
-                                if (linksResponse.status === 401) unlockedCategories.delete(category.name);
-                                return;
-                            }
-                            next[category.name] = linkRowsToCards(await linksResponse.json());
-                            unlockedCategories.add(category.name);
-                        } catch (error) {
-                            console.warn("Could not sync category", category.name, error);
-                        }
-                    }));
-
-                    const previousData = JSON.stringify(TAB_DATA);
-                    const previousTabs = JSON.stringify(tabs);
-                    const previousAccess = JSON.stringify(Array.from(categoryAccess.entries()));
-                    const nextTabs = Object.keys(next);
-                    const nextAccessSnapshot = JSON.stringify(Array.from(nextAccess.entries()));
-                    const changed = previousData !== JSON.stringify(next) ||
-                        previousTabs !== JSON.stringify(nextTabs) ||
-                        previousAccess !== nextAccessSnapshot;
-
+                    // Publish the navigation immediately; do not wait for every category's links.
                     Object.keys(TAB_DATA).forEach(key => {
-                        if (key !== "Embedded") delete TAB_DATA[key];
+                        if (key !== "Embedded" && !nextTabs.includes(key)) delete TAB_DATA[key];
                     });
-                    Object.assign(TAB_DATA, next);
+                    nextTabs.forEach(name => { if (!Array.isArray(TAB_DATA[name])) TAB_DATA[name] = []; });
                     categoryAccess.clear();
                     nextAccess.forEach((value, key) => categoryAccess.set(key, value));
-                    tabs = nextTabs;
+                    tabs = nextTabs.length ? nextTabs : ["Embedded"];
+                    if (!tabs.includes(activeTab)) activeTab = tabs[0];
 
-                    const previousActiveTab = activeTab;
-                    if (!tabs.includes(activeTab)) activeTab = tabs[0] || "Embedded";
-
-                    // Do not touch the DOM when the server returned the same data.
-                    if (changed && appHasRendered) {
+                    if (appHasRendered) {
                         renderNavBar();
                         if (previousActiveTab !== activeTab) updateDP(activeTab);
                         renderContent();
                     }
+
+                    // Load each unlocked category independently. One slow request cannot
+                    // block the others or delay the first usable page render.
+                    categories.forEach(category => {
+                        if (category.locked && !unlockedCategories.has(category.name)) return;
+                        fetch(LINK_API + "?category=" + encodeURIComponent(category.name), {
+                            cache: "no-store", credentials: "same-origin"
+                        }).then(async linksResponse => {
+                            if (!linksResponse.ok) {
+                                if (linksResponse.status === 401) unlockedCategories.delete(category.name);
+                                return;
+                            }
+                            const cards = linkRowsToCards(await linksResponse.json());
+                            const changed = JSON.stringify(TAB_DATA[category.name] || []) !== JSON.stringify(cards);
+                            TAB_DATA[category.name] = cards;
+                            unlockedCategories.add(category.name);
+                            if (changed && appHasRendered && activeTab === category.name) renderContent();
+                        }).catch(error => console.warn("Could not sync category", category.name, error));
+                    });
                 } catch (error) {
                     console.warn("Cloud categories unavailable", error);
                 }
