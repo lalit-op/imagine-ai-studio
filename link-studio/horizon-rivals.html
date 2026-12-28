@@ -34,6 +34,26 @@
 </section>
 <div class="bottom"><div class="hint"><b>P1</b> W A S D drive · Q boost · E handbrake</div><div class="hint rightnote"><b>P2</b> ↑ ← ↓ → drive · 0 boost · F handbrake</div></div>
 <div class="overlay" id="overlay"><div class="panel"><div class="eyebrow">PASSO SERA · OPEN ROAD EXPERIENCE</div><h1>HORIZON<br><span>RIVALS.</span></h1><p class="desc">Welcome to Passo Sera. Choose a race through the lakeside roads, alpine switchbacks or a night-time mountain route — or head out for an open-world drive with no finish line.</p><div class="event-grid"><button class="event active" data-route="0"><b>01 · LAGO SPRINT</b><small>Lakeside circuit · 2 laps</small></button><button class="event" data-route="1"><b>02 · ALPINE ENDURANCE</b><small>Mountain switchbacks · 3 laps</small></button><button class="event" data-route="2"><b>03 · NIGHT RUN</b><small>Village road at dusk · 1 lap</small></button></div><div class="mode-row"><button class="mode active" data-mode="race">RACE EVENT</button><button class="mode" data-mode="roam">OPEN WORLD DRIVE</button></div><div class="drivers"><div class="drivercard"><b style="color:#67e8f9">PLAYER 01 · CYAN</b><small>WASD · Drive<br>Q · Nitro boost<br>E · Handbrake drift</small></div><div class="drivercard"><b style="color:#ffb36e">PLAYER 02 · SUNSET</b><small>Arrow keys · Drive<br>0 · Nitro boost<br>F · Handbrake drift</small></div></div><button class="start" id="start">START THE RACE</button><div class="subnote">Prototype build · procedural 3D scenery and vehicles · no downloads or paid services. Best experienced on desktop with hardware acceleration enabled.</div></div></div>
+<script>
+(()=> {
+ const overlay=document.getElementById('overlay');
+ document.querySelectorAll('.event').forEach(button=>button.addEventListener('click',()=>{
+   const route=Number(button.dataset.route);
+   location.search='?route='+route;
+ }));
+ document.querySelectorAll('.mode').forEach(button=>button.addEventListener('click',()=>{
+   location.search=button.dataset.mode==='roam'?'?mode=roam':'?route=0';
+ }));
+ document.getElementById('start').addEventListener('click',()=>{
+   window.dispatchEvent(new Event('horizon-start'));
+   if(!window.__horizonReady){
+     const note=document.querySelector('.subnote');
+     note.textContent='The 3D engine has not loaded. Check your internet connection and allow the Three.js CDN, then reload this page.';
+     note.style.color='#ffb36e';
+   }
+ });
+})();
+</script>
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 const canvas=document.querySelector('#game');
@@ -89,7 +109,7 @@ for(let i=0;i<12;i++){const p=curve.getPointAt(i/12),tan=curve.getTangentAt(i/12
 function tick(now){requestAnimationFrame(tick);const dt=Math.min(.035,(now-last)/1000||0);last=now;if(active&&!raceDone){elapsed+=dt;drive(0,dt);drive(1,dt);drivers.forEach(d=>d.progress=d.lap+d.pos);if(!freeRoam&&drivers.some(d=>d.lap>=routeLaps[routeChoice])){raceDone=true;active=false;const winner=drivers[0].progress>drivers[1].progress?1:2;document.querySelector('.eyebrow').textContent='FINISH LINE · PLAYER '+winner+' WINS';document.querySelector('h1').innerHTML='RACE<br><span>COMPLETE.</span>';document.querySelector('.desc').textContent='Player '+winner+' takes the Coastline Sprint. Reset the grid and race again.';document.querySelector('#start').textContent='RACE AGAIN';document.querySelector('#overlay').classList.remove('hide');}}
 else if(!active){drivers.forEach((d,i)=>{if(cars[i])cameraFollow(i);});}
 cameraFollow(0);cameraFollow(1);updateHud();const w=innerWidth,h=innerHeight,half=Math.floor(w/2);renderer.setScissorTest(true);renderer.setViewport(0,0,half,h);renderer.setScissor(0,0,half,h);renderer.render(scene,cameras[0]);renderer.setViewport(half,0,w-half,h);renderer.setScissor(half,0,w-half,h);renderer.render(scene,cameras[1]);renderer.setScissorTest(false);renderer.clearDepth();const divider=document.getElementById('divider');}
-document.querySelectorAll('.event').forEach(b=>{b.classList.toggle('active',Number(b.dataset.route)===routeChoice);b.addEventListener('click',()=>location.search='?route='+b.dataset.route);});document.querySelectorAll('.mode').forEach(b=>{b.classList.toggle('active',(b.dataset.mode==='roam')===freeRoam);b.addEventListener('click',()=>location.search=freeRoam?'?route=0':'?mode=roam');});document.querySelector('#start').addEventListener('click',()=>{if(raceDone)resetRace();active=true;document.querySelector('#overlay').classList.add('hide');last=performance.now();});
+document.querySelectorAll('.event').forEach(b=>b.classList.toggle('active',Number(b.dataset.route)===routeChoice));document.querySelectorAll('.mode').forEach(b=>b.classList.toggle('active',(b.dataset.mode==='roam')===freeRoam));window.__horizonReady=true;window.addEventListener('horizon-start',()=>{if(raceDone)resetRace();active=true;document.querySelector('#overlay').classList.add('hide');last=performance.now();});
 resetRace();drivers.forEach((d,i)=>placeDriver(i));requestAnimationFrame(tick);
 </script>
 </body></html>
