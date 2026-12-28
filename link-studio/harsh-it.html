@@ -8,7 +8,7 @@
     <link id="dynamic-favicon" rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text x='50' y='75' font-family='sans-serif' font-size='65' font-weight='bold' text-anchor='middle'><tspan fill='%2322c55e'>H</tspan><tspan fill='%23ec4899'>R</tspan></text></svg>">
 
     <!-- Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.tailwindcss.com" defer></script>
     <script>
         tailwind.config = {
             darkMode: 'class',
@@ -54,7 +54,7 @@
     <!-- Google Fonts -->
     <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600;700&amp;family=Outfit:ital,wght@0,400;0,700;0,900;1,700;1,900&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;family=Space+Grotesk:wght@300;400;500;600;700;900&amp;family=Space+Mono:wght@400;700&amp;display=swap" rel="stylesheet">
     <!-- Lucide Icons -->
-    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://unpkg.com/lucide@latest" defer></script>
   
     <style>
         body { margin: 0; overflow: hidden; background-color: #030306; -webkit-tap-highlight-color: transparent; }
@@ -250,6 +250,24 @@
         .category-access-submit{background:#dce7ff;border:1px solid #dce7ff;color:#142039}
         @media(prefers-reduced-motion:no-preference){.category-access-dialog[open]{animation:accessDialogIn .18s ease-out}@keyframes accessDialogIn{from{opacity:0;transform:translateY(8px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}}
 
+        /* Performance: keep the visual identity but avoid continuously repainting large GPU-heavy layers. */
+        .bg-luxury-fluid { animation: none !important; filter: none !important; }
+        .luxury-orb { animation: none !important; filter: blur(56px); opacity: .28; }
+        .glass-card { animation: none !important; backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
+        .input-glass { animation: none !important; }
+        .dynamic-icon-shift, .lucide { animation: none !important; }
+        .animate-gradient-text, .gradient-text-sexy, .dynamic-color-shift {
+            animation: none !important;
+            background-position: 50% center;
+        }
+        .logo-img { transition: opacity .18s ease; }
+        @media (max-width: 640px) {
+            .luxury-orb { filter: blur(38px); opacity: .2; }
+            .glass-card { backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; transition-duration: .01ms !important; }
+        }
     </style>
 </head>
  
@@ -650,7 +668,7 @@
                                 <a href="${escapeLinkHTML(l.url)}" class="relative z-10 flex items-center justify-between no-underline text-white w-full rounded-full hover:bg-white/5 p-2.5 sm:px-3 py-2.5">
                                     <div class="logo-container" style="--theme-color: ${color}">
                                         <div class="logo-glow"></div>
-                                        <img src="https://logo.clearbit.com/${domain}" class="logo-img" onerror="this.src='https://www.google.com/s2/favicons?domain=${domain}&sz=128'; this.onerror=function(){this.style.display='none'; this.nextElementSibling.style.display='block';}">
+                                        <img loading="lazy" decoding="async" src="https://logo.clearbit.com/${domain}" class="logo-img" onerror="this.src='https://www.google.com/s2/favicons?domain=${domain}&sz=128'; this.onerror=function(){this.style.display='none'; this.nextElementSibling.style.display='block';}">
                                         <svg class="hidden w-6 h-6 text-white/40" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg>
                                     </div>
                                     <div class="flex-grow pl-4 sm:pl-6 min-w-0 pr-2 text-left">
@@ -1129,21 +1147,12 @@
             }
         }
 
-        let favTime = 0;
         function initDynamicFavicon() {
+            // A static favicon avoids rewriting an SVG data URL ten times per second.
             const favicon = document.getElementById('dynamic-favicon');
-            if (!favicon) return;
-            
-            setInterval(() => {
-                favTime += 0.15;
-                const size = 65 + Math.sin(favTime) * 15;
-                const hue1 = Math.floor((favTime * 40) % 360);
-                const hue2 = Math.floor(((favTime * 40) + 90) % 360); 
-                
-                const svg = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text x='50' y='75' font-family='sans-serif' font-size='${size}' font-weight='bold' text-anchor='middle'><tspan fill='hsl(${hue1}, 100%, 60%)'>H</tspan><tspan fill='hsl(${hue2}, 100%, 60%)'>R</tspan></text></svg>`;
-                
-                favicon.href = "data:image/svg+xml," + encodeURIComponent(svg);
-            }, 100); 
+            if (favicon) favicon.href = "data:image/svg+xml," + encodeURIComponent(
+                "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text x='50' y='75' font-family='sans-serif' font-size='65' font-weight='bold' text-anchor='middle'><tspan fill='#22c55e'>H</tspan><tspan fill='#ec4899'>R</tspan></text></svg>"
+            );
         }
 
         document.addEventListener('DOMContentLoaded', () => {
