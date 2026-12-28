@@ -338,7 +338,7 @@
       <!-- DP -->
       <div id="dp-outer-ring" onclick="toggleNav(event)" class="cursor-pointer hover:scale-105 active:scale-95 w-16 h-16 min-[375px]:w-20 min-[375px]:h-20 sm:w-24 sm:h-24 rounded-full p-[2px] animate-gradient-bg gradient-multi shadow-[0_0_30px_rgba(249,115,22,0.4)] shrink-0 transition-all duration-500 z-10 group">
        <div class="w-full h-full bg-black rounded-full flex items-center justify-center border-2 border-black overflow-hidden relative">
-        <img id="main-dp-image" src="https://i.pinimg.com/originals/9f/48/16/9f4816d25a9d70f200b0cb6d855a4c49.gif" alt="Profile" class="absolute inset-0 w-full h-full object-cover transition-opacity duration-500 z-10 group-hover:opacity-80">
+        <img id="main-dp-image" src="https://i.pinimg.com/originals/9f/48/16/9f4816d25a9d70f200b0cb6d855a4c49.gif" alt="Profile" fetchpriority="high" decoding="async" class="absolute inset-0 w-full h-full object-cover transition-opacity duration-500 z-10 group-hover:opacity-80">
         <div id="main-dp-icon-wrapper" class="absolute inset-0 flex items-center justify-center opacity-0 transition-all duration-500 z-20" style="transform: scale(0.5);"></div>
        </div>
       </div>
@@ -387,7 +387,7 @@
               <div class="w-full flex items-center justify-between mt-6 sm:mt-12 mb-6 sm:mb-8 glass-card rounded-full p-1.5 sm:p-2 pr-4 sm:pr-6 animate-slide-up">
                   <div class="flex items-center gap-3 sm:gap-4">
                       <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-full overflow-hidden shrink-0 border-2 border-white/30 relative group cursor-pointer ml-1 sm:ml-0 dynamic-icon-shift" onclick="closeOSSystem()" title="Exit OS">
-                          <img src="https://i.pinimg.com/originals/9f/48/16/9f4816d25a9d70f200b0cb6d855a4c49.gif" alt="Profile" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110">
+                          <img loading="lazy" decoding="async" src="https://i.pinimg.com/originals/9f/48/16/9f4816d25a9d70f200b0cb6d855a4c49.gif" alt="Profile" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110">
                       </div>
                       <div class="flex flex-col">
                           <h2 class="text-lg sm:text-xl font-display font-bold tracking-tight m-0 leading-none">Harsh.IT</h2>
@@ -1095,7 +1095,12 @@
             if (!syncHubInitialized) {
                 initLogic();
                 syncHubInitialized = true;
+                const renderLucideIcons = () => {
                 if (window.lucide && typeof window.lucide.createIcons === 'function') window.lucide.createIcons();
+            };
+            const lucideScript = document.querySelector('script[src*="lucide"]');
+            if (window.lucide) renderLucideIcons();
+            else if (lucideScript) lucideScript.addEventListener('load', renderLucideIcons, { once: true });
             }
             
             if (window.location.pathname !== '/os') {
@@ -1304,7 +1309,9 @@
             );
         }
 
-        document.addEventListener('DOMContentLoaded', () => {
+        // This script sits at the end of the document, so all app markup already exists.
+        // Boot now instead of waiting for deferred third-party scripts and DOMContentLoaded.
+        (() => {
             const app = document.getElementById('spectral-nexus-app');
 
             // Render the local interface immediately; never wait for network requests.
@@ -1356,7 +1363,7 @@
                     }
                 }
             }, 6000);
-        });
+        })();
     </script>
 </body>
 </html>
