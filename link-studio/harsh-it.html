@@ -836,10 +836,15 @@
 
         window.changeTab = async (t, e) => {
             const access = categoryAccess.get(t);
-            if (access && access.locked && !unlockedCategories.has(t)) {
+            // Always revalidate protected-category access with the Worker.
+            // A password may have been changed or removed in another tab/device
+            // while this page still holds stale client-side unlock state.
+            if (access && access.locked) {
                 try {
                     await loadCategoryLinks(t);
                 } catch {
+                    unlockedCategories.delete(t);
+                    TAB_DATA[t] = [];
                     try { if (!await unlockCategory(t)) return; }
                     catch(error) { console.error("Category unlock failed", error); return; }
                 }
