@@ -194,8 +194,7 @@ $("import").addEventListener("click", () => act(async () => {
 }));
 $("seed").addEventListener("click", () => act(async () => {
   if (!confirm("Import the original link set? Existing matching links will be skipped.")) return;
-  const response = await fetch("/hr-links-import.json", { cache: "no-store" }); if (!response.ok) throw new Error("Original import file is unavailable.");
-  await api("import", "POST", await response.json()); await load();
+  const result = await api("seed-links", "POST", {}); await load(); status("Seed import complete (" + result.imported + " source rows checked; existing matches skipped).");
 }));
 $("logout").addEventListener("click", async () => { try { await api("logout", "POST"); } finally { location.reload(); } });
 load().catch(err => { if (err.status === 401) { $("login").hidden = false; $("app").hidden = true; } else status(err.message, true); });
