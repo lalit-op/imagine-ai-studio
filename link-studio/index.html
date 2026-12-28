@@ -70,7 +70,7 @@ button,input,select{font:inherit}button{cursor:pointer}button:disabled{opacity:.
         <div class="section-head"><div><h2>Category & access manager</h2><p>Create custom sections and optionally protect each one with its own password.</p></div><span class="eyebrow">Access control</span></div>
         <form id="categoryForm" class="grid-form" style="margin-top:16px" novalidate>
           <div class="field"><label for="newCategory">New category name</label><input id="newCategory" maxlength="32" required placeholder="e.g. Projects"></div>
-          <div class="field"><label for="newCategoryPassword">Optional category password</label><input id="newCategoryPassword" type="password" minlength="8" placeholder="At least 8 characters"></div>
+          <div class="field"><label for="newCategoryPassword">Optional category password</label><input id="newCategoryPassword" type="password" minlength="4" placeholder="At least 4 characters"></div>
           <div class="field full"><div class="form-actions" style="margin:0"><button id="createCategoryButton" type="submit" class="btn primary">Create category</button><span style="color:var(--muted);font-size:11px">Leave password blank to make it public.</span></div></div>
         </form>
         <div id="categoryCards" class="category-grid"></div>
@@ -127,7 +127,7 @@ function renderCategories() {
     const actions = document.createElement("div"); actions.className = "category-actions";
     actions.append(
       button("Rename", "", async () => { const next = prompt("New category name", c.name); if (next === null || !next.trim()) return; await act(async () => { await api("categories/" + encodeURIComponent(c.name), "PUT", { name: next.trim() }); await load(); }); }),
-      button(c.has_password ? "Change password" : "Set password", "", async () => { const pass = prompt("Enter a new password (minimum 8 characters). Leave blank to cancel."); if (!pass) return; await act(async () => { await api("categories/" + encodeURIComponent(c.name), "PUT", { password: pass }); await load(); }); }),
+      button(c.has_password ? "Change password" : "Set password", "", async () => { const pass = prompt("Enter a new password (minimum 4 characters). Leave blank to cancel."); if (!pass) return; await act(async () => { await api("categories/" + encodeURIComponent(c.name), "PUT", { password: pass }); await load(); }); }),
       button("Delete", "danger", async () => { if (!confirm("Delete category " + c.name + "? It must be empty first.")) return; await act(async () => { await api("categories/" + encodeURIComponent(c.name), "DELETE"); if (activeFilter === c.name) activeFilter = ""; await load(); }); })
     );
     if (c.has_password) actions.append(button("Remove lock", "danger", async () => { if (!confirm("Remove the password from " + c.name + "?")) return; await act(async () => { await api("categories/" + encodeURIComponent(c.name), "PUT", { clear_password: true }); await load(); }); }));
@@ -185,7 +185,7 @@ $("categoryForm").addEventListener("submit", async e => {
   const name = $("newCategory").value.trim(), password = $("newCategoryPassword").value;
   const submit = $("createCategoryButton");
   if (!name) { status("Enter a category name.", true); $("newCategory").focus(); return; }
-  if (password && password.length < 8) { status("Category password must be at least 8 characters.", true); $("newCategoryPassword").focus(); return; }
+  if (password && password.length < 4) { status("Category password must be at least 4 characters.", true); $("newCategoryPassword").focus(); return; }
   submit.disabled = true;
   submit.textContent = "Creating…";
   try {
