@@ -167,7 +167,7 @@ export default {
         if (!releaseResponse.ok || !release.upload_url || !release.id) return json({ detail: release.message || "GitHub could not create the APK release. Check token permissions." }, 502);
         const uploadUrl = release.upload_url.replace(/\{.*$/, "") + "?name=" + encodeURIComponent(filename);
         const uploadResponse = await fetch(uploadUrl, {
-          method: "POST", headers: { ...apiHeaders, "Content-Type": "application/vnd.android.package-archive", "Content-Length": String(size) },
+          method: "POST", headers: { ...apiHeaders, "Content-Type": "application/vnd.android.package-archive" },
           body: request.body
         });
         const asset = await uploadResponse.json().catch(() => ({}));
