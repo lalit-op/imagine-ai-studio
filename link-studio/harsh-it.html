@@ -276,6 +276,51 @@
         body{background:#030306}
         #spectral-nexus-app{opacity:1;visibility:visible;pointer-events:auto}
         #spectral-nexus-app.is-ready{opacity:1;visibility:visible;pointer-events:auto}
+    
+        /* Mobile layout correction for the public Harsh.it page */
+        @media (max-width: 768px) {
+          html, body { width:100%; min-width:0; min-height:100%; }
+          body { overflow:hidden; }
+          #spectral-nexus-app {
+            position:fixed; inset:0; width:100%; height:100vh; height:100dvh;
+            min-height:0; overflow:hidden;
+          }
+          #main-content {
+            width:100%; min-width:0; min-height:0; height:auto;
+            flex:1 1 auto; overflow-x:hidden; overflow-y:auto;
+            overscroll-behavior-y:contain; -webkit-overflow-scrolling:touch;
+            padding-bottom:env(safe-area-inset-bottom, 0px);
+          }
+          #main-content > div { width:100%; max-width:100%; min-width:0; }
+          #header-container { max-width:100%; min-width:0; }
+          #header-container > * { min-width:0; }
+          #content-container, #content-container > *, #main-content section,
+          #main-content article, #main-content .glass-card {
+            max-width:100%; min-width:0;
+          }
+          #main-content img, #main-content video, #main-content iframe {
+            max-width:100%;
+          }
+          #main-content input, #main-content select, #main-content textarea,
+          #main-content button { max-width:100%; }
+          #main-content input, #main-content select, #main-content textarea {
+            font-size:16px !important;
+          }
+          .database-viewport { width:100%; max-width:100%; height:60dvh; min-height:320px; }
+        }
+        @media (max-width: 480px) {
+          #main-content > div { padding-left:12px; padding-right:12px; }
+          #header-container { gap:10px; margin-top:12px; margin-bottom:16px; }
+          #header-container .logo-container { width:42px; height:42px; }
+          #header-container .logo-img { width:24px; height:24px; }
+          #main-content .glass-card { border-radius:16px; }
+          #main-content .database-viewport { min-height:280px; height:55dvh; border-radius:16px; }
+        }
+        @media (max-width: 360px) {
+          #main-content > div { padding-left:9px; padding-right:9px; }
+          #header-container { gap:7px; }
+        }
+
     </style>
 </head>
  
