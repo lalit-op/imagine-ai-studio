@@ -65,6 +65,11 @@ export default {
       const url = new URL(request.url), path = url.pathname, method = request.method, db = env.DB, now = Date.now();
       await ensureSchema(db);
 
+      // Serve the public Harsh.it page on its clean extensionless URL.
+      if (path === "/harsh-it" || path === "/harsh-it/") {
+        return env.ASSETS.fetch(new Request(new URL("/harsh-it.html", url), request));
+      }
+
       // Public APK catalog and redirects to GitHub Release assets.
       if (path === "/api/public-apks" && method === "GET") {
         const rows = await db.prepare("SELECT id, name, version, filename, size, download_url, created_at FROM apks ORDER BY created_at DESC").all();
