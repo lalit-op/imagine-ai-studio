@@ -154,7 +154,8 @@ export default {
         let filename = "application.apk";
         try { filename = decodeURIComponent(request.headers.get("X-APK-Filename") || filename); } catch {}
         filename = filename.replace(/[^A-Za-z0-9._-]/g, "_").slice(0, 120);
-        const size = Number(request.headers.get("Content-Length") || 0);
+        const apkBytes = await request.arrayBuffer();
+        const size = apkBytes.byteLength;
         if (!name || !version || !filename.toLowerCase().endsWith(".apk")) return json({ detail: "Enter an app name, version and valid .apk file." }, 400);
         if (!size || size > 100 * 1024 * 1024) return json({ detail: "APK must be larger than 0 bytes and no more than 100 MB." }, 413);
         const apiHeaders = { "Authorization": "Bearer " + env.GITHUB_TOKEN, "Accept": "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28" };
@@ -164,14 +165,18 @@ export default {
           body: JSON.stringify({ tag_name: tag, name: name + " " + version, body: "APK published from Imagine AI Studio.", draft: false, prerelease: false })
         });
         const release = await releaseResponse.json().catch(() => ({}));
-        if (!releaseResponse.ok || !release.upload_url || !release.id) return json({ detail: release.message || "GitHub could not create the APK release. Check token permissions." }, 502);
+        if (!releaseResponse.ok || !release.upload_url || !release.id) {
+          console.error("GitHub release creation failed:", releaseResponse.status, release.message || "Missing release fields");
+          return json({ detail: "GitHub release error (" + releaseResponse.status + "): " + (release.message || "Missing release fields") }, 502);
+        }
         const uploadUrl = release.upload_url.replace(/\{.*$/, "") + "?name=" + encodeURIComponent(filename);
         const uploadResponse = await fetch(uploadUrl, {
           method: "POST", headers: { ...apiHeaders, "Content-Type": "application/vnd.android.package-archive" },
-          body: request.body
+          body: apkBytes
         });
         const asset = await uploadResponse.json().catch(() => ({}));
         if (!uploadResponse.ok || !asset.id || !asset.browser_download_url) {
+          console.error("GitHub APK asset upload failed:", uploadResponse.status, asset.message || "Missing asset fields");
           await fetch("https://api.github.com/repos/lalit-op/imagine-ai-studio/releases/" + release.id, { method: "DELETE", headers: apiHeaders }).catch(() => {});
           return json({ detail: asset.message || "GitHub could not upload the APK asset." }, 502);
         }
