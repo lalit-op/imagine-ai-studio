@@ -569,7 +569,12 @@
                                 LINK_API + "?category=" + encodeURIComponent(category.name),
                                 { cache: "no-store", credentials: "same-origin" }
                             );
-                            if (!linksResponse.ok) return;
+                            if (!linksResponse.ok) {
+                                // A password may have been added or changed in the manager
+                                // while this page was already open. Drop stale client unlock state.
+                                if (linksResponse.status === 401) unlockedCategories.delete(category.name);
+                                return;
+                            }
                             next[category.name] = linkRowsToCards(await linksResponse.json());
                             unlockedCategories.add(category.name);
                         } catch (error) {
@@ -830,7 +835,6 @@
         }
 
         window.changeTab = async (t, e) => {
-            if (activeTab === t) { if(isNavOpen) toggleNav(); return; }
             const access = categoryAccess.get(t);
             if (access && access.locked && !unlockedCategories.has(t)) {
                 try {
@@ -839,6 +843,11 @@
                     try { if (!await unlockCategory(t)) return; }
                     catch(error) { console.error("Category unlock failed", error); return; }
                 }
+            }
+            if (activeTab === t) {
+                renderContent();
+                if(isNavOpen) toggleNav();
+                return;
             }
             if (e && e.currentTarget) triggerFlyAnimation(e.currentTarget, t);
             activeTab = t; updateDP(t); renderNavBar(); renderContent();
