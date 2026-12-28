@@ -272,39 +272,9 @@
         .category-access-submit{background:#dce7ff;border:1px solid #dce7ff;color:#142039}
         @media(prefers-reduced-motion:no-preference){.category-access-dialog[open]{animation:accessDialogIn .18s ease-out}@keyframes accessDialogIn{from{opacity:0;transform:translateY(8px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}}
 
-        #harshit-startup-loader {
-          position:fixed; inset:0; z-index:99999; display:grid; place-items:center;
-          padding:24px; background:radial-gradient(ellipse at 50% 42%,#17112d 0%,#080811 48%,#030306 100%);
-          color:#f8fafc; opacity:1; visibility:visible;
-          transition:opacity .45s ease, visibility .45s ease;
-        }
-        #harshit-startup-loader.loader-exit { opacity:0; visibility:hidden; pointer-events:none; }
-        .harshit-loader-inner { width:min(390px,100%); text-align:center; }
-        .harshit-loader-mark {
-          width:74px;height:74px;margin:0 auto 24px;border-radius:23px;display:grid;place-items:center;
-          border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.06);
-          box-shadow:0 0 45px rgba(34,211,238,.16),inset 0 0 22px rgba(255,255,255,.04);
-          font:900 30px/1 'Space Grotesk',sans-serif;letter-spacing:-3px;
-        }
-        .harshit-loader-mark span:first-child { color:#22c55e; }
-        .harshit-loader-mark span:last-child { color:#ec4899; }
-        .harshit-loader-title { font:700 clamp(23px,6vw,30px)/1.2 'Space Grotesk',sans-serif;letter-spacing:-.8px; }
-        .harshit-loader-subtitle { margin-top:10px;color:#a5a8b8;font:500 12px/1.6 'Space Mono',monospace;letter-spacing:.08em; }
-        .harshit-loader-track { height:3px;margin:30px auto 14px;max-width:280px;overflow:hidden;border-radius:99px;background:rgba(255,255,255,.12); }
-        .harshit-loader-progress { width:100%;height:100%;transform:scaleX(0);transform-origin:left;background:linear-gradient(90deg,#22d3ee,#a855f7,#ec4899);animation:harshitLoad 4.5s linear forwards; }
-        @keyframes harshitLoad { to { transform:scaleX(1); } }
-        .harshit-loader-status { color:#8b91a5;font:11px/1.5 'Space Mono',monospace; }
-        @media(prefers-reduced-motion:reduce){#harshit-startup-loader{transition:none}.harshit-loader-progress{animation:none;transform:scaleX(1)}}
-        
-        /* Render immediately; cloud synchronization must never gate visibility. */
+        /* Show the application as soon as its document is parsed. */
         body{background:#030306}
         #spectral-nexus-app{opacity:1;visibility:visible;pointer-events:auto}
-        #spectral-nexus-app.is-ready{opacity:1;visibility:visible;pointer-events:auto}
-
-        /* Harsh.it startup gate must override the immediate-render defaults above. */
-        #spectral-nexus-app { opacity:0; visibility:hidden; pointer-events:none; }
-        #spectral-nexus-app.is-ready { opacity:0; visibility:hidden; pointer-events:none; }
-        #spectral-nexus-app.startup-complete { opacity:1; visibility:visible; pointer-events:auto; }
 
     
         /* Mobile layout correction for the public Harsh.it page */
@@ -355,15 +325,6 @@
 </head>
  
 <body class="text-white antialiased font-sans">
-  <div id="harshit-startup-loader" role="status" aria-live="polite" aria-label="Loading Harsh.it website">
-    <div class="harshit-loader-inner">
-      <div class="harshit-loader-mark" aria-hidden="true"><span>H</span><span>R</span></div>
-      <div class="harshit-loader-title">Loading Harsh / IT</div>
-      <div class="harshit-loader-subtitle">HARSH.IT WEBSITE · INITIALIZING</div>
-      <div class="harshit-loader-track" aria-hidden="true"><div class="harshit-loader-progress"></div></div>
-      <div class="harshit-loader-status">Preparing interface and syncing content…</div>
-    </div>
-  </div>
   <div id="spectral-nexus-app" class="absolute inset-0 z-20 transition-all duration-700 flex flex-col h-screen overflow-hidden">
    <div class="fixed inset-0 z-0 overflow-hidden">
     <div id="dynamic-bg" class="absolute inset-0 bg-cover bg-center transition-transform duration-[40s] ease-linear hover:scale-110" style="background:#030306;"></div>
@@ -1372,22 +1333,10 @@
             if (window.lucide && typeof window.lucide.createIcons === 'function') window.lucide.createIcons();
             initDynamicFavicon();
 
-            // Prepare the interface and start cloud sync behind the loader.
-            requestAnimationFrame(() => app.classList.add('is-ready'));
+            // The interface is already visible; cloud sync runs independently.
 
             // Start cloud synchronization only after the first frame is painted.
             requestAnimationFrame(() => requestAnimationFrame(() => syncCloudLinks()));
-
-            // Keep the branded startup screen visible for exactly 4.5 seconds.
-            // The interface is rendered and cloud synchronization starts underneath it.
-            const startupLoader = document.getElementById('harshit-startup-loader');
-            window.setTimeout(() => {
-                app.classList.add('startup-complete');
-                if (startupLoader) {
-                    startupLoader.classList.add('loader-exit');
-                    window.setTimeout(() => startupLoader.remove(), 500);
-                }
-            }, 4500);
 
             // Decorative wallpaper is intentionally outside the critical startup path.
             const loadWallpaper = () => fetchDailyWallpaper();
