@@ -52,7 +52,9 @@
     </script>
     
     <!-- Google Fonts -->
-    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600;700&amp;family=Outfit:ital,wght@0,400;0,700;0,900;1,700;1,900&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;family=Space+Grotesk:wght@300;400;500;600;700;900&amp;family=Space+Mono:wght@400;700&amp;display=swap" rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600;700&amp;family=Outfit:ital,wght@0,400;0,700;0,900;1,700;1,900&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;family=Space+Grotesk:wght@300;400;500;600;700;900&amp;family=Space+Mono:wght@400;700&amp;display=swap" rel="stylesheet" media="print" onload="this.media='all'">
     <!-- Lucide Icons -->
     <script src="https://unpkg.com/lucide@latest" defer></script>
   
@@ -270,14 +272,28 @@
         .category-access-submit{background:#dce7ff;border:1px solid #dce7ff;color:#142039}
         @media(prefers-reduced-motion:no-preference){.category-access-dialog[open]{animation:accessDialogIn .18s ease-out}@keyframes accessDialogIn{from{opacity:0;transform:translateY(8px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}}
 
+        /* Fast first paint: preserve the approved visual style during initialization. */
+        #startup-loader{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;background:radial-gradient(ellipse at 20% 15%,rgba(121,40,202,.22),transparent 42%),radial-gradient(ellipse at 85% 80%,rgba(0,210,255,.16),transparent 40%),#030306;transition:opacity .22s ease,visibility .22s ease}
+        #startup-loader.is-hidden{opacity:0;visibility:hidden;pointer-events:none}
+        .startup-loader-mark{width:48px;height:48px;border-radius:16px;display:grid;place-items:center;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.06);font:900 18px 'Space Grotesk',sans-serif;letter-spacing:-2px;box-shadow:0 0 28px rgba(0,210,255,.16)}
+        .startup-loader-mark span:first-child{color:#22c55e}.startup-loader-mark span:last-child{color:#ec4899}
+        .startup-loader-ring{width:18px;height:18px;border:2px solid rgba(255,255,255,.18);border-top-color:#22d3ee;border-radius:50%;animation:startupSpin .7s linear infinite}
+        @keyframes startupSpin{to{transform:rotate(360deg)}}
+        @media(prefers-reduced-motion:reduce){.startup-loader-ring{animation:none}}
     </style>
 </head>
  
 <body class="text-white antialiased font-sans">
-  
+  <div id="startup-loader" role="status" aria-live="polite" aria-label="Loading Harsh.it">
+    <div class="flex flex-col items-center gap-4">
+      <div class="startup-loader-mark"><span>H</span><span>R</span></div>
+      <div class="startup-loader-ring" aria-hidden="true"></div>
+      <p style="margin:0;color:rgba(255,255,255,.58);font:600 10px/1.4 system-ui,sans-serif;letter-spacing:.22em;text-transform:uppercase">Preparing your workspace</p>
+    </div>
+  </div>
   <div id="spectral-nexus-app" class="absolute inset-0 z-20 transition-all duration-700 flex flex-col h-screen overflow-hidden">
    <div class="fixed inset-0 z-0 overflow-hidden">
-    <div id="dynamic-bg" class="absolute inset-0 bg-cover bg-center transition-transform duration-[40s] ease-linear hover:scale-110" style="background-color: #030306;"></div>
+    <div id="dynamic-bg" class="absolute inset-0 bg-cover bg-center transition-transform duration-[40s] ease-linear hover:scale-110" style="background-color:#030306;background-image:radial-gradient(ellipse at 18% 18%,rgba(88,28,135,.42),transparent 48%),radial-gradient(ellipse at 82% 78%,rgba(8,145,178,.24),transparent 46%),linear-gradient(135deg,#030108,#071827,#030306);"></div>
     <div class="absolute inset-0 bg-black/85 backdrop-blur-sm"></div>
    </div>
    
@@ -1162,9 +1178,20 @@
             window.addEventListener('focus', syncCloudLinks); 
             renderNavBar(); 
             renderContent(); 
-            fetchDailyWallpaper(); 
+            // Render the interface first; wallpaper is decorative and must never delay first paint.
             lucide.createIcons(); 
-            initDynamicFavicon(); 
+            initDynamicFavicon();
+            const hideStartupLoader = () => {
+                const loader = document.getElementById('startup-loader');
+                if (loader) loader.classList.add('is-hidden');
+            };
+            requestAnimationFrame(() => requestAnimationFrame(hideStartupLoader));
+            // Load the optional daily wallpaper only after the first screen is visible.
+            const loadWallpaper = () => fetchDailyWallpaper();
+            if ('requestIdleCallback' in window) requestIdleCallback(loadWallpaper, { timeout: 1800 });
+            else setTimeout(loadWallpaper, 900);
+            // Safety fallback: never leave the loading layer covering a usable page.
+            setTimeout(hideStartupLoader, 1400); 
             
             if (window.location.pathname === "/os" || window.location.pathname.endsWith("/os")) {
                 openOSSystem();
