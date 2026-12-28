@@ -798,14 +798,17 @@
             if (activeTab === t) { if(isNavOpen) toggleNav(); return; }
             const access = categoryAccess.get(t);
             if (access && access.locked && !unlockedCategories.has(t)) {
-                const password = prompt("Enter the password for " + t);
-                if (password === null) return;
-                try {
-                    const auth = await fetch("/api/category-access", {method:"POST", credentials:"same-origin", headers:{"Content-Type":"application/json"}, body:JSON.stringify({category:t,password})});
-                    const result = await auth.json().catch(() => ({}));
-                    if (!auth.ok) throw new Error(result.detail || "Incorrect password");
-                    await loadCategoryLinks(t);
-                } catch(error) { alert(error.message); return; }
+                try { await loadCategoryLinks(t); }
+                catch {
+                    const password = prompt("Enter the password for " + t);
+                    if (password === null) return;
+                    try {
+                        const auth = await fetch("/api/category-access", {method:"POST", credentials:"same-origin", headers:{"Content-Type":"application/json"}, body:JSON.stringify({category:t,password})});
+                        const result = await auth.json().catch(() => ({}));
+                        if (!auth.ok) throw new Error(result.detail || "Incorrect password");
+                        await loadCategoryLinks(t);
+                    } catch(error) { alert(error.message); return; }
+                }
             }
             if (e && e.currentTarget) triggerFlyAnimation(e.currentTarget, t);
             activeTab = t; updateDP(t); renderNavBar(); renderContent();
