@@ -66,6 +66,19 @@ button,input,select{font:inherit}button{cursor:pointer}button:disabled{opacity:.
         <div id="list" class="link-list"></div>
         <div class="import-row"><input type="file" id="file" accept=".json,application/json"><button id="import" class="btn small">Import JSON</button><button id="seed" class="btn small">Import original links</button></div>
       </section>
+      <section class="card" id="apkManager">
+        <div class="section-head"><div><h2>APK Manager</h2><p>Upload Android APK files to Cloudflare R2 and publish direct downloads.</p></div><span class="eyebrow">App distribution</span></div>
+        <form id="apkForm" style="margin-top:16px">
+          <div class="grid-form">
+            <div class="field"><label for="apkName">Application name</label><input id="apkName" maxlength="100" required placeholder="e.g. HR Read"></div>
+            <div class="field"><label for="apkVersion">Version</label><input id="apkVersion" maxlength="40" required placeholder="e.g. 1.2.0"></div>
+            <div class="field full"><label for="apkFile">APK file (maximum 100 MB)</label><input id="apkFile" type="file" accept=".apk,application/vnd.android.package-archive" required></div>
+          </div>
+          <div class="form-actions"><span style="flex:1"></span><button id="apkUploadButton" class="btn primary">Upload APK</button></div>
+          <p id="apkStatus" class="status" role="status"></p>
+        </form>
+        <div id="apkList" class="link-list" style="margin-top:14px"></div>
+      </section>
       <section class="card" id="categoryManager">
         <div class="section-head"><div><h2>Category & access manager</h2><p>Create custom sections and optionally protect each one with its own password.</p></div><span class="eyebrow">Access control</span></div>
         <form id="categoryForm" class="grid-form" style="margin-top:16px" novalidate>
@@ -80,7 +93,7 @@ button,input,select{font:inherit}button{cursor:pointer}button:disabled{opacity:.
 </div>
 <script>
 const $ = id => document.getElementById(id);
-let categories = [], links = [], editing = null, activeFilter = "";
+let categories = [], links = [], apks = [], editing = null, activeFilter = "";
 const api = async (path, method = "GET", body) => {
   const options = { method, credentials: "same-origin", headers: {} };
   if (body !== undefined) { options.headers["Content-Type"] = "application/json"; options.body = JSON.stringify(body); }
@@ -104,6 +117,43 @@ function editLink(item) {
   $("desc").value = item.desc; $("position").value = item.position; $("enabled").checked = !!item.enabled;
   $("editorTitle").textContent = "Edit link"; $("editorCard").scrollIntoView({ behavior: "smooth", block: "start" });
 }
+
+function renderApks() {
+  const root = $("apkList"); root.replaceChildren();
+  if (!apks.length) { const empty=document.createElement("div"); empty.className="empty"; empty.textContent="No APKs uploaded yet."; root.append(empty); return; }
+  apks.forEach(item => {
+    const row=document.createElement("div"); row.className="link-row";
+    const icon=document.createElement("div"); icon.className="link-icon"; icon.textContent="APK";
+    const meta=document.createElement("div"); meta.className="link-meta";
+    const title=document.createElement("strong"); title.textContent=item.name+" · v"+item.version;
+    const detail=document.createElement("span"); detail.className="pill"; detail.textContent=item.filename+" · "+(item.size/1048576).toFixed(2)+" MB";
+    const link=document.createElement("a"); link.href="/apk/"+encodeURIComponent(item.id); link.textContent="Public download link"; link.target="_blank"; link.rel="noopener";
+    meta.append(title,detail,link);
+    const actions=document.createElement("div"); actions.className="row-actions";
+    actions.append(button("Copy link","",()=>{ navigator.clipboard.writeText(new URL(link.href,location.origin).href).then(()=>status("Download link copied."),()=>status("Could not copy link.",true)); }),
+      button("Delete","danger",async()=>{if(!confirm("Delete "+item.name+" APK?"))return; await act(async()=>{await api("apks/"+item.id,"DELETE");await load();});}));
+    row.append(icon,meta,actions); root.append(row);
+  });
+}
+$("apkForm").addEventListener("submit", async event => {
+  event.preventDefault();
+  const file=$("apkFile").files[0], name=$("apkName").value.trim(), version=$("apkVersion").value.trim();
+  const state=$("apkStatus"), btn=$("apkUploadButton");
+  if(!file || !file.name.toLowerCase().endsWith(".apk")) { state.textContent="Choose a valid .apk file."; return; }
+  if(file.size===0 || file.size>100*1024*1024) { state.textContent="APK must be 100 MB or smaller."; return; }
+  btn.disabled=true; btn.textContent="Uploading…"; state.textContent="Uploading APK to secure object storage…";
+  try {
+    const response=await fetch("/api/apks",{method:"POST",credentials:"same-origin",headers:{
+      "Content-Type":"application/vnd.android.package-archive",
+      "X-APK-Name":name,"X-APK-Version":version,"X-APK-Filename":encodeURIComponent(file.name)
+    },body:file});
+    const data=await response.json().catch(()=>({}));
+    if(!response.ok) throw new Error(data.detail||"APK upload failed.");
+    $("apkForm").reset(); state.textContent="APK uploaded successfully."; await load();
+  } catch(error) { state.textContent=error.message; }
+  finally { btn.disabled=false; btn.textContent="Upload APK"; }
+});
+
 function renderCategories() {
   $("catList").replaceChildren();
   const all = button("All links", activeFilter === "" ? "primary" : "", () => { activeFilter = ""; $("filterCategory").value = ""; render(); });
@@ -160,8 +210,8 @@ function render() {
   $("protectedCategories").textContent = categories.filter(c => c.has_password).length;
 }
 async function load() {
-  const [cs, ls] = await Promise.all([api("categories"), api("links")]);
-  categories = cs; links = ls; render();
+  const [cs, ls, as] = await Promise.all([api("categories"), api("links"), api("apks")]);
+  categories = cs; links = ls; apks = as; render(); renderApks();
   $("login").hidden = true; $("app").hidden = false;
 }
 async function act(fn) { try { status("Saving…"); await fn(); status("Changes saved."); } catch (e) { status(e.message, true); } }
