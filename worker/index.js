@@ -97,6 +97,7 @@ export default {
         return json(rows.results);
       }
 
+      if (path === "/hr-links-import.json") return json({ detail: "Not found" }, 404);
       if (!path.startsWith("/api/")) return env.ASSETS.fetch(request);
       const origin = request.headers.get("Origin");
       if (method !== "GET" && origin && origin !== url.origin) return json({ detail: "Invalid origin" }, 403);
@@ -191,6 +192,19 @@ export default {
           await db.prepare("DELETE FROM link_categories WHERE name = ?").bind(currentName).run();
           return json({ ok: true });
         }
+      }
+
+      if (path === "/api/seed-links" && method === "POST") {
+        const asset = await env.ASSETS.fetch(new Request(new URL("/hr-links-import.json", url), { method: "GET" }));
+        if (!asset.ok) return json({ detail: "Seed file unavailable" }, 404);
+        const rows = await asset.json();
+        if (!Array.isArray(rows) || rows.length > 200) return json({ detail: "Invalid seed file" }, 400);
+        for (const row of rows) if (!await validLink(db, row)) return json({ detail: "Seed file contains an invalid link or unknown category" }, 400);
+        for (let i = 0; i < rows.length; i += 25) {
+          await db.batch(rows.slice(i, i + 25).map(b => db.prepare("INSERT INTO hr_links(id, category, title, url, desc, position, enabled) SELECT ?,?,?,?,?,?,? WHERE NOT EXISTS(SELECT 1 FROM hr_links WHERE category=? AND title=? AND url=?)")
+            .bind(crypto.randomUUID(), b.category, b.title.trim(), b.url, b.desc, b.position, Number(b.enabled), b.category, b.title.trim(), b.url)));
+        }
+        return json({ ok: true, imported: rows.length });
       }
 
       if (path === "/api/links" && method === "GET")
