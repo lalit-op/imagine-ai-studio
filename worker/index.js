@@ -146,7 +146,7 @@ export default {
         return json({ ok: true, name });
       }
 
-      const categoryMatch = path.match(/^\\/api\\/categories\\/(.+)$/);
+      const categoryMatch = path.match(/^\/api\/categories\/(.+)$/);
       if (categoryMatch) {
         const currentName = decodeURIComponent(categoryMatch[1]);
         if (method === "PUT") {
@@ -194,7 +194,7 @@ export default {
       if (path === "/api/links" && method === "GET")
         return json((await db.prepare("SELECT * FROM hr_links ORDER BY category, position, id").all()).results);
 
-      const match = path.match(/^\\/api\\/links\\/([\\w-]+)$/);
+      const match = path.match(/^\/api\/links\/([\w-]+)$/);
       if ((path === "/api/links" && method === "POST") || (match && method === "PUT")) {
         const body = await request.json().catch(() => ({}));
         if (!await validLink(db, body)) return json({ detail: "Check the link fields and choose an existing category." }, 400);
