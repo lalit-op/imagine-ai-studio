@@ -37,6 +37,8 @@
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 const canvas=document.querySelector('#game');
+const freeRoam=new URLSearchParams(location.search).get('mode')==='roam';
+const routeChoice=freeRoam?3:Math.max(0,Math.min(2,Number(new URLSearchParams(location.search).get('route')||0)));
 const renderer=new THREE.WebGLRenderer({canvas,antialias:true,powerPreference:'high-performance'});
 renderer.setPixelRatio(Math.min(devicePixelRatio,1.65));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;
 const scene=new THREE.Scene();scene.background=new THREE.Color(routeChoice===2?0x403a54:0x9bc7d7);scene.fog=new THREE.FogExp2(routeChoice===2?0x62516a:0x9bc7d7,.00155);
@@ -48,8 +50,6 @@ const mat=(color,rough=.8,metal=0)=>new THREE.MeshStandardMaterial({color,roughn
 const grass=mat(0x617e56),darkGrass=mat(0x405b43),roadMat=mat(0x242b31,.92),roadEdge=mat(0xe5d6ad,.7),sand=mat(0xc8b48a),rock=mat(0x777e7b),water= new THREE.MeshStandardMaterial({color:0x287e9c,roughness:.26,metalness:.12});
 const ground=new THREE.Mesh(new THREE.PlaneGeometry(1800,1800),grass);ground.rotation.x=-Math.PI/2;ground.position.y=-.6;ground.receiveShadow=true;world.add(ground);
 const ocean=new THREE.Mesh(new THREE.PlaneGeometry(1800,1800),water);ocean.rotation.x=-Math.PI/2;ocean.position.set(0,-1.5,-670);world.add(ocean);
-const freeRoam=new URLSearchParams(location.search).get('mode')==='roam';
-const routeChoice=freeRoam?3:Math.max(0,Math.min(2,Number(new URLSearchParams(location.search).get('route')||0)));
 const routeLaps=[2,3,1],routeNames=['LAGO SPRINT','ALPINE ENDURANCE','NIGHT RUN'];
 const routePoints=[
 [[0,0,180],[145,0,150],[225,0,65],[210,0,-65],[125,0,-165],[-20,0,-190],[-165,0,-135],[-220,0,-30],[-175,0,95],[-75,0,180]],
