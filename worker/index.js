@@ -169,6 +169,7 @@ export default {
             const old = await db.prepare("SELECT password_salt, password_hash FROM link_categories WHERE name = ?").bind(currentName).first();
             salt = old.password_salt; digest = old.password_hash;
           }
+          const passwordChanged = (typeof body.password === "string" && body.password.length > 0) || body.clear_password === true;
           const position = Number.isSafeInteger(body.position) ? body.position : null;
           if (position === null) {
             await db.batch([
@@ -183,6 +184,11 @@ export default {
               db.prepare("UPDATE hr_links SET category = ? WHERE category = ?").bind(nextName, currentName),
               db.prepare("UPDATE category_sessions SET category = ? WHERE category = ?").bind(nextName, currentName)
             ]);
+          }
+          // Revoke every previously issued session whenever category access settings change.
+          // Otherwise an already-unlocked browser can keep opening links after a password is set or changed.
+          if (passwordChanged) {
+            await db.prepare("DELETE FROM category_sessions WHERE category = ?").bind(nextName).run();
           }
           return json({ ok: true, name: nextName });
         }
