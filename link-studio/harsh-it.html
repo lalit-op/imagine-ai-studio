@@ -511,24 +511,34 @@
             while (true) {
                 const password = await askCategoryPassword(name, message);
                 if (password === null) return false;
-                const response = await fetch("/api/category-access", {
-                    method: "POST",
-                    credentials: "same-origin",
-                    headers: { "Content-Type": "application/json" },
-                    body: JSON.stringify({ category: name, password })
-                });
-                const result = await response.json().catch(() => ({}));
-                if (!response.ok) {
-                    if (response.status === 401 || response.status === 429) { message = result.detail || "Unable to unlock this category."; continue; }
-                    throw new Error(result.detail || "Could not verify the category password.");
+                try {
+                    const response = await fetch("/api/category-access", {
+                        method: "POST",
+                        credentials: "include",
+                        cache: "no-store",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({ category: name, password })
+                    });
+                    const result = await response.json().catch(() => ({}));
+                    if (!response.ok) {
+                        if (response.status === 401 || response.status === 429) {
+                            message = result.detail || "Unable to unlock this category.";
+                            continue;
+                        }
+                        throw new Error(result.detail || "Could not verify the category password.");
+                    }
+                    // Verify the issued session by loading the protected data before closing the flow.
+                    await loadCategoryLinks(name);
+                    return true;
+                } catch (error) {
+                    console.error("Category unlock/access verification failed", name, error);
+                    message = error.message || "Password could not be verified. Please try again.";
                 }
-                await loadCategoryLinks(name);
-                return true;
             }
         }
 
         async function loadCategoryLinks(name) {
-            const response = await fetch(LINK_API + "?category=" + encodeURIComponent(name), {cache:"no-store", credentials:"same-origin"});
+            const response = await fetch(LINK_API + "?category=" + encodeURIComponent(name), { cache: "no-store", credentials: "include" });
             if (!response.ok) throw new Error(response.status === 401 ? "This category is locked." : "Could not load this category.");
             TAB_DATA[name] = linkRowsToCards(await response.json());
             unlockedCategories.add(name);
