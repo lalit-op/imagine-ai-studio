@@ -233,6 +233,23 @@
         
         .shake-error { animation: shake 0.4s cubic-bezier(.36,.07,.19,.97) both; }
         @keyframes shake { 10%, 90% { transform: translate3d(-1px, 0, 0); } 20%, 80% { transform: translate3d(2px, 0, 0); } 30%, 50%, 70% { transform: translate3d(-4px, 0, 0); } 40%, 60% { transform: translate3d(4px, 0, 0); } }
+    
+        /* Category password access dialog — only shown for protected categories. */
+        .category-access-dialog{width:min(420px,calc(100% - 32px));padding:0;border:1px solid rgba(255,255,255,.16);border-radius:22px;background:#10131b;color:#f5f7fb;box-shadow:0 24px 90px rgba(0,0,0,.65)}
+        .category-access-dialog::backdrop{background:rgba(2,5,12,.78);backdrop-filter:blur(8px)}
+        .category-access-content{padding:25px}
+        .category-access-mark{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);margin-bottom:17px;color:#dbe7ff}
+        .category-access-title{font-size:20px;font-weight:750;letter-spacing:-.4px;margin:0 0 5px}
+        .category-access-copy{font-size:13px;color:#aab4c3;margin:0 0 19px}
+        .category-access-input{width:100%;height:46px;border-radius:11px;border:1px solid #3b4658;background:#090d14;color:#fff;padding:0 13px;outline:none}
+        .category-access-input:focus{border-color:#91aef7;box-shadow:0 0 0 3px rgba(145,174,247,.15)}
+        .category-access-error{min-height:20px;margin:8px 0 0;color:#ff9da8;font-size:12px}
+        .category-access-actions{display:flex;gap:9px;margin-top:16px}
+        .category-access-actions button{flex:1;height:42px;border-radius:10px;font-weight:700}
+        .category-access-cancel{background:#202735;border:1px solid #364153;color:#d8e0ec}
+        .category-access-submit{background:#dce7ff;border:1px solid #dce7ff;color:#142039}
+        @media(prefers-reduced-motion:no-preference){.category-access-dialog[open]{animation:accessDialogIn .18s ease-out}@keyframes accessDialogIn{from{opacity:0;transform:translateY(8px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}}
+
     </style>
 </head>
  
@@ -403,6 +420,23 @@
       </main>
   </div>
 
+  <dialog id="category-access-dialog" class="category-access-dialog" aria-labelledby="category-access-title">
+    <div class="category-access-content">
+      <div class="category-access-mark" aria-hidden="true"><i data-lucide="lock-keyhole"></i></div>
+      <h2 id="category-access-title" class="category-access-title">Protected category</h2>
+      <p id="category-access-copy" class="category-access-copy">Enter the password to view this category's saved links.</p>
+      <form id="category-access-form">
+        <label for="category-access-password" class="sr-only">Category password</label>
+        <input id="category-access-password" class="category-access-input" type="password" autocomplete="current-password" placeholder="Enter category password" required>
+        <p id="category-access-error" class="category-access-error" role="alert"></p>
+        <div class="category-access-actions">
+          <button id="category-access-cancel" class="category-access-cancel" type="button">Cancel</button>
+          <button class="category-access-submit" type="submit">Unlock category</button>
+        </div>
+      </form>
+    </div>
+  </dialog>
+
   <script>
         // Placeholder API endpoint to prevent initialization errors
         const API = "YOUR_API_ENDPOINT_HERE"; 
@@ -416,6 +450,58 @@
         const linkRowsToCards = rows => rows.filter(row => typeof row.title === "string" && typeof row.desc === "string").flatMap(row => {
             try { const u = new URL(row.url); return ["https:","http:"].includes(u.protocol) ? [{title:row.title,url:u.href,desc:row.desc}] : []; } catch { return []; }
         });
+        function askCategoryPassword(name, message = "") {
+            const dialog = document.getElementById("category-access-dialog");
+            const form = document.getElementById("category-access-form");
+            const input = document.getElementById("category-access-password");
+            const title = document.getElementById("category-access-title");
+            const copy = document.getElementById("category-access-copy");
+            const error = document.getElementById("category-access-error");
+            const cancel = document.getElementById("category-access-cancel");
+            title.textContent = "Unlock " + name;
+            copy.textContent = "This category is private. Enter its password to view the saved links.";
+            error.textContent = message;
+            input.value = "";
+            return new Promise(resolve => {
+                const finish = value => {
+                    dialog.close();
+                    form.onsubmit = null;
+                    cancel.onclick = null;
+                    dialog.oncancel = null;
+                    resolve(value);
+                };
+                form.onsubmit = event => {
+                    event.preventDefault();
+                    if (!input.value) { error.textContent = "Enter the category password to continue."; input.focus(); return; }
+                    finish(input.value);
+                };
+                cancel.onclick = () => finish(null);
+                dialog.oncancel = event => { event.preventDefault(); finish(null); };
+                dialog.showModal();
+                requestAnimationFrame(() => input.focus());
+            });
+        }
+        async function unlockCategory(name) {
+            let message = "";
+            while (true) {
+                const password = await askCategoryPassword(name, message);
+                if (password === null) return false;
+                const response = await fetch("/api/category-access", {
+                    method: "POST",
+                    credentials: "same-origin",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ category: name, password })
+                });
+                const result = await response.json().catch(() => ({}));
+                if (!response.ok) {
+                    if (response.status === 401 || response.status === 429) { message = result.detail || "Unable to unlock this category."; continue; }
+                    throw new Error(result.detail || "Could not verify the category password.");
+                }
+                await loadCategoryLinks(name);
+                return true;
+            }
+        }
+
         async function loadCategoryLinks(name) {
             const response = await fetch(LINK_API + "?category=" + encodeURIComponent(name), {cache:"no-store", credentials:"same-origin"});
             if (!response.ok) throw new Error(response.status === 401 ? "This category is locked." : "Could not load this category.");
@@ -514,7 +600,7 @@
                         <div class="w-14 h-14 sm:w-16 sm:h-16 rounded-full flex items-center justify-center bg-white/5 border border-white/10 group-hover:border-current transition-all shadow-lg">
                             ${categorySVGs[t] || categorySVGs["Links"]}
                         </div>
-                        <span class="text-[10px] sm:text-xs uppercase tracking-widest font-bold text-white/40 group-hover:text-current mt-2">${t}</span>
+                        <span class="text-[10px] sm:text-xs uppercase tracking-widest font-bold text-white/40 group-hover:text-current mt-2">${escapeLinkHTML(t)} ${categoryAccess.get(t)?.locked ? " · 🔒" : ""}</span>
                     </button>
                 </div>
             `).join('');
@@ -675,16 +761,11 @@
             if (activeTab === t) { if(isNavOpen) toggleNav(); return; }
             const access = categoryAccess.get(t);
             if (access && access.locked && !unlockedCategories.has(t)) {
-                try { await loadCategoryLinks(t); }
-                catch {
-                    const password = prompt("Enter the password for " + t);
-                    if (password === null) return;
-                    try {
-                        const auth = await fetch("/api/category-access", {method:"POST", credentials:"same-origin", headers:{"Content-Type":"application/json"}, body:JSON.stringify({category:t,password})});
-                        const result = await auth.json().catch(() => ({}));
-                        if (!auth.ok) throw new Error(result.detail || "Incorrect password");
-                        await loadCategoryLinks(t);
-                    } catch(error) { alert(error.message); return; }
+                try {
+                    await loadCategoryLinks(t);
+                } catch {
+                    try { if (!await unlockCategory(t)) return; }
+                    catch(error) { console.error("Category unlock failed", error); return; }
                 }
             }
             if (e && e.currentTarget) triggerFlyAnimation(e.currentTarget, t);
