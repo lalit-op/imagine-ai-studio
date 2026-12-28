@@ -32,7 +32,8 @@ async function ensureSchema(db) {
     db.prepare("CREATE TABLE IF NOT EXISTS link_categories(name TEXT PRIMARY KEY, password_salt TEXT, password_hash TEXT, position INTEGER NOT NULL DEFAULT 0, created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)"),
     db.prepare("CREATE TABLE IF NOT EXISTS category_sessions(token_hash TEXT PRIMARY KEY, category TEXT NOT NULL, expires INTEGER NOT NULL)"),
     db.prepare("CREATE TABLE IF NOT EXISTS category_login_limit(category TEXT NOT NULL, client TEXT NOT NULL, attempts INTEGER NOT NULL, expires INTEGER NOT NULL, PRIMARY KEY(category, client))"),
-    db.prepare("INSERT OR IGNORE INTO link_categories(name, position) SELECT DISTINCT category, 0 FROM hr_links WHERE trim(category) <> ''")
+    db.prepare("INSERT OR IGNORE INTO link_categories(name, position) VALUES('Home',0), ('Music',1), ('Shop',2), ('Stocks',3), ('Useful',4), ('Social',5), ('Links',6)"),
+    db.prepare("INSERT OR IGNORE INTO link_categories(name, position) SELECT DISTINCT category, 100 FROM hr_links WHERE trim(category) <> ''")
   ]);
 }
 async function validLink(db, b) {
@@ -172,7 +173,8 @@ export default {
             await db.batch([
               db.prepare("UPDATE link_categories SET name = ?, password_salt = ?, password_hash = ? WHERE name = ?").bind(nextName, salt, digest, currentName),
               db.prepare("UPDATE hr_links SET category = ? WHERE category = ?").bind(nextName, currentName),
-              db.prepare("UPDATE category_sessions SET category = ? WHERE category = ?").bind(nextName, currentName)
+              db.prepare("UPDATE category_sessions SET category = ? WHERE category = ?").bind(nextName, currentName),
+              db.prepare("DELETE FROM category_sessions WHERE category = ?").bind(nextName)
             ]);
           } else {
             await db.batch([
