@@ -495,7 +495,7 @@
                     const info=document.createElement("div"); info.className="min-w-0 flex-1";
                     const name=document.createElement("div"); name.className="font-semibold text-sm truncate"; name.textContent=app.name;
                     const meta=document.createElement("div"); meta.className="text-xs text-white/50 mt-1"; meta.textContent="Version "+app.version+" · "+(app.size/1048576).toFixed(2)+" MB";
-                    const download=document.createElement("a"); download.href="/apk/"+encodeURIComponent(app.id); download.className="shrink-0 rounded-xl bg-cyan-400 text-black px-3 py-2 text-xs font-bold"; download.textContent="Download";
+                    const download=document.createElement("a"); download.href=app.download_url || ("/apk/"+encodeURIComponent(app.id)); download.className="shrink-0 rounded-xl bg-cyan-400 text-black px-3 py-2 text-xs font-bold"; download.textContent="Download";
                     info.append(name,meta); card.append(icon,info,download); root.append(card);
                 });
             } catch (error) { root.textContent="App downloads are temporarily unavailable."; console.warn(error); }
