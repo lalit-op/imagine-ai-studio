@@ -32,6 +32,7 @@ async function ensureSchema(db) {
     db.prepare("CREATE TABLE IF NOT EXISTS link_categories(name TEXT PRIMARY KEY, password_salt TEXT, password_hash TEXT, position INTEGER NOT NULL DEFAULT 0, created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)"),
     db.prepare("CREATE TABLE IF NOT EXISTS category_sessions(token_hash TEXT PRIMARY KEY, category TEXT NOT NULL, expires INTEGER NOT NULL)"),
     db.prepare("CREATE TABLE IF NOT EXISTS category_login_limit(category TEXT NOT NULL, client TEXT NOT NULL, attempts INTEGER NOT NULL, expires INTEGER NOT NULL, PRIMARY KEY(category, client))"),
+    db.prepare("CREATE TABLE IF NOT EXISTS apks(id TEXT PRIMARY KEY, name TEXT NOT NULL, version TEXT NOT NULL, filename TEXT NOT NULL, object_key TEXT NOT NULL UNIQUE, size INTEGER NOT NULL, created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)"),
     db.prepare("INSERT OR IGNORE INTO link_categories(name, position) VALUES('Home',0), ('Music',1), ('Shop',2), ('Stocks',3), ('Useful',4), ('Social',5), ('Links',6)"),
     db.prepare("INSERT OR IGNORE INTO link_categories(name, position) SELECT DISTINCT category, 100 FROM hr_links WHERE trim(category) <> ''")
   ]);
@@ -62,6 +63,26 @@ export default {
     try {
       const url = new URL(request.url), path = url.pathname, method = request.method, db = env.DB, now = Date.now();
       await ensureSchema(db);
+
+      // Public APK catalog and downloads. APK files are stored in the bound R2 bucket.
+      if (path === "/api/public-apks" && method === "GET") {
+        const rows = await db.prepare("SELECT id, name, version, filename, size, created_at FROM apks ORDER BY created_at DESC").all();
+        return json(rows.results);
+      }
+      const apkDownload = path.match(/^\\/apk\\/([a-f0-9-]{36})$/);
+      if (apkDownload && method === "GET") {
+        if (!env.APK_BUCKET) return json({ detail: "APK storage is not configured" }, 503);
+        const row = await db.prepare("SELECT object_key, filename, size FROM apks WHERE id = ?").bind(apkDownload[1]).first();
+        if (!row) return json({ detail: "APK not found" }, 404);
+        const object = await env.APK_BUCKET.get(row.object_key);
+        if (!object) return json({ detail: "APK file is missing from storage" }, 404);
+        return new Response(object.body, { headers: {
+          "Content-Type": "application/vnd.android.package-archive",
+          "Content-Disposition": 'attachment; filename="' + row.filename.replace(/["\\\\\\r\\n]/g, "_") + '"',
+          "Content-Length": String(row.size),
+          "Cache-Control": "public, max-age=3600"
+        }});
+      }
 
       if (path === "/api/public-categories" && method === "GET") {
         const rows = await db.prepare("SELECT name, CASE WHEN password_hash IS NULL THEN 0 ELSE 1 END AS locked, position FROM link_categories ORDER BY position, name").all();
@@ -127,6 +148,36 @@ export default {
       if (path === "/api/logout" && method === "POST") {
         await db.prepare("DELETE FROM sessions WHERE token_hash = ?").bind(await hash(adminToken)).run();
         return json({ ok: true }, 200, { "Set-Cookie": "studio_session=; HttpOnly; Secure; SameSite=Strict; Path=/; Max-Age=0" });
+      }
+
+      if (path === "/api/apks" && method === "GET") {
+        const rows = await db.prepare("SELECT id, name, version, filename, size, created_at FROM apks ORDER BY created_at DESC").all();
+        return json(rows.results);
+      }
+      if (path === "/api/apks" && method === "POST") {
+        if (!env.APK_BUCKET) return json({ detail: "APK storage is not configured. Bind the R2 bucket as APK_BUCKET." }, 503);
+        const name = (request.headers.get("X-APK-Name") || "").trim().slice(0, 100);
+        const version = (request.headers.get("X-APK-Version") || "").trim().slice(0, 40);
+        const filename = decodeURIComponent(request.headers.get("X-APK-Filename") || "application.apk").replace(/[^A-Za-z0-9._-]/g, "_").slice(0, 120);
+        const size = Number(request.headers.get("Content-Length") || 0);
+        if (!name || !version || !filename.toLowerCase().endsWith(".apk")) return json({ detail: "Enter an app name, version and valid .apk file." }, 400);
+        if (!size || size > 100 * 1024 * 1024) return json({ detail: "APK must be larger than 0 bytes and no more than 100 MB." }, 413);
+        const id = crypto.randomUUID(), objectKey = "apks/" + id + "/" + filename;
+        await env.APK_BUCKET.put(objectKey, request.body, { httpMetadata: { contentType: "application/vnd.android.package-archive" }, customMetadata: { name, version, filename } });
+        try {
+          await db.prepare("INSERT INTO apks(id,name,version,filename,object_key,size) VALUES(?,?,?,?,?,?)")
+            .bind(id, name, version, filename, objectKey, size).run();
+        } catch (error) { await env.APK_BUCKET.delete(objectKey); throw error; }
+        return json({ ok: true, id });
+      }
+      const apkAdmin = path.match(/^\\/api\\/apks\\/([a-f0-9-]{36})$/);
+      if (apkAdmin && method === "DELETE") {
+        if (!env.APK_BUCKET) return json({ detail: "APK storage is not configured" }, 503);
+        const row = await db.prepare("SELECT object_key FROM apks WHERE id = ?").bind(apkAdmin[1]).first();
+        if (!row) return json({ detail: "APK not found" }, 404);
+        await env.APK_BUCKET.delete(row.object_key);
+        await db.prepare("DELETE FROM apks WHERE id = ?").bind(apkAdmin[1]).run();
+        return json({ ok: true });
       }
 
       if (path === "/api/categories" && method === "GET") {
