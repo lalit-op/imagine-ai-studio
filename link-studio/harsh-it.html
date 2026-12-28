@@ -272,10 +272,6 @@
         .category-access-submit{background:#dce7ff;border:1px solid #dce7ff;color:#142039}
         @media(prefers-reduced-motion:no-preference){.category-access-dialog[open]{animation:accessDialogIn .18s ease-out}@keyframes accessDialogIn{from{opacity:0;transform:translateY(8px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}}
 
-        /* Harsh.it startup gate: prepare the interface behind a branded 4.5s loader. */
-        #spectral-nexus-app { opacity:0; visibility:hidden; pointer-events:none; }
-        #spectral-nexus-app.is-ready { opacity:0; visibility:hidden; pointer-events:none; }
-        #spectral-nexus-app.startup-complete { opacity:1; visibility:visible; pointer-events:auto; }
         #harshit-startup-loader {
           position:fixed; inset:0; z-index:99999; display:grid; place-items:center;
           padding:24px; background:radial-gradient(ellipse at 50% 42%,#17112d 0%,#080811 48%,#030306 100%);
@@ -304,6 +300,12 @@
         body{background:#030306}
         #spectral-nexus-app{opacity:1;visibility:visible;pointer-events:auto}
         #spectral-nexus-app.is-ready{opacity:1;visibility:visible;pointer-events:auto}
+
+        /* Harsh.it startup gate must override the immediate-render defaults above. */
+        #spectral-nexus-app { opacity:0; visibility:hidden; pointer-events:none; }
+        #spectral-nexus-app.is-ready { opacity:0; visibility:hidden; pointer-events:none; }
+        #spectral-nexus-app.startup-complete { opacity:1; visibility:visible; pointer-events:auto; }
+
     
         /* Mobile layout correction for the public Harsh.it page */
         @media (max-width: 768px) {
