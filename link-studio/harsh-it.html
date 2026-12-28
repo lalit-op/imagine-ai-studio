@@ -772,7 +772,7 @@
                 iconWrap.style.opacity = '0';
                 setTimeout(() => { if (activeTab === 'Home') iconWrap.innerHTML = ''; }, 300);
             } else {
-                iconWrap.innerHTML = `<div style="color:${themeColors[t] || 'white'}; transform: scale(2.5); filter: drop-shadow(0 0 15px currentColor);">${categorySVGs[t]}</div>`;
+                iconWrap.innerHTML = `<div style="color:${themeColors[t] || 'white'}; transform: scale(2.5); filter: drop-shadow(0 0 15px currentColor);">${categorySVGs[t] || categorySVGs["Links"]}</div>`;
                 iconWrap.style.transform = 'scale(1)';
                 iconWrap.style.opacity = '1';
             }
