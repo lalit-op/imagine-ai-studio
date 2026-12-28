@@ -68,10 +68,10 @@ button,input,select{font:inherit}button{cursor:pointer}button:disabled{opacity:.
       </section>
       <section class="card" id="categoryManager">
         <div class="section-head"><div><h2>Category & access manager</h2><p>Create custom sections and optionally protect each one with its own password.</p></div><span class="eyebrow">Access control</span></div>
-        <form id="categoryForm" class="grid-form" style="margin-top:16px">
+        <form id="categoryForm" class="grid-form" style="margin-top:16px" novalidate>
           <div class="field"><label for="newCategory">New category name</label><input id="newCategory" maxlength="32" required placeholder="e.g. Projects"></div>
           <div class="field"><label for="newCategoryPassword">Optional category password</label><input id="newCategoryPassword" type="password" minlength="8" placeholder="At least 8 characters"></div>
-          <div class="field full"><div class="form-actions" style="margin:0"><button class="btn primary">Create category</button><span style="color:var(--muted);font-size:11px">Leave password blank to make it public.</span></div></div>
+          <div class="field full"><div class="form-actions" style="margin:0"><button id="createCategoryButton" type="submit" class="btn primary">Create category</button><span style="color:var(--muted);font-size:11px">Leave password blank to make it public.</span></div></div>
         </form>
         <div id="categoryCards" class="category-grid"></div>
       </section>
@@ -180,11 +180,27 @@ $("newCategoryFocus").addEventListener("click", () => { $("categoryManager").scr
 $("allFilter").addEventListener("click", () => { activeFilter = ""; $("filterCategory").value = ""; render(); });
 $("search").addEventListener("input", renderLinks);
 $("filterCategory").addEventListener("change", () => { activeFilter = $("filterCategory").value; render(); });
-$("categoryForm").addEventListener("submit", e => { e.preventDefault(); act(async () => {
+$("categoryForm").addEventListener("submit", async e => {
+  e.preventDefault();
   const name = $("newCategory").value.trim(), password = $("newCategoryPassword").value;
-  await api("categories", "POST", { name, password: password || undefined, position: categories.length });
-  $("categoryForm").reset(); await load();
-}); });
+  const submit = $("createCategoryButton");
+  if (!name) { status("Enter a category name.", true); $("newCategory").focus(); return; }
+  if (password && password.length < 8) { status("Category password must be at least 8 characters.", true); $("newCategoryPassword").focus(); return; }
+  submit.disabled = true;
+  submit.textContent = "Creating…";
+  try {
+    status("Creating category…");
+    await api("categories", "POST", { name, ...(password ? { password } : {}), position: categories.length });
+    $("categoryForm").reset();
+    await load();
+    status("Category created" + (password ? " and protected." : "."));
+  } catch (error) {
+    status(error.message || "Could not create category.", true);
+  } finally {
+    submit.disabled = false;
+    submit.textContent = "Create category";
+  }
+});
 $("import").addEventListener("click", () => act(async () => {
   const file = $("file").files[0]; if (!file) throw new Error("Choose a JSON file first.");
   const rows = JSON.parse(await file.text()); await api("import", "POST", rows); await load();
