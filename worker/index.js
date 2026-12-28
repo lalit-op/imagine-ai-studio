@@ -164,10 +164,13 @@ export default {
           method: "POST", headers: { ...apiHeaders, "Content-Type": "application/json" },
           body: JSON.stringify({ tag_name: tag, name: name + " " + version, body: "APK published from Imagine AI Studio.", draft: false, prerelease: false })
         });
-        const release = await releaseResponse.json().catch(() => ({}));
+        const releaseText = await releaseResponse.text();
+        let release = {};
+        try { release = JSON.parse(releaseText); } catch {}
         if (!releaseResponse.ok || !release.upload_url || !release.id) {
-          console.error("GitHub release creation failed:", releaseResponse.status, release.message || "Missing release fields");
-          return json({ detail: "GitHub release error (" + releaseResponse.status + "): " + (release.message || "Missing release fields") }, 502);
+          const githubMessage = typeof release.message === "string" ? release.message : releaseText.slice(0, 1000) || "GitHub returned an empty response";
+          console.error("GitHub release creation failed:", releaseResponse.status, githubMessage, "rate-limit-remaining:", releaseResponse.headers.get("x-ratelimit-remaining"));
+          return json({ detail: "GitHub release error (" + releaseResponse.status + "): " + githubMessage }, 502);
         }
         const uploadUrl = release.upload_url.replace(/\{.*$/, "") + "?name=" + encodeURIComponent(filename);
         const uploadResponse = await fetch(uploadUrl, {
