@@ -17,6 +17,57 @@ button,input,select{font:inherit}button{cursor:pointer}button:disabled{opacity:.
 [hidden]{display:none!important}
 @media(max-width:900px){.wrap{padding:22px}.layout{grid-template-columns:1fr}.side{position:static}.cat-list{display:flex;overflow:auto;padding-bottom:4px}.cat{width:auto;flex:0 0 auto;gap:10px}.side .form-actions{margin-top:10px}.stats{gap:9px}}
 @media(max-width:600px){.wrap{padding:14px 12px 40px}.top{align-items:flex-start;margin-bottom:20px;padding-bottom:16px}.brand h1{font-size:16px}.brand p{font-size:11px}.mark{width:38px;height:38px}.top-actions{gap:6px}.top-actions .btn{padding:8px 9px;font-size:11px}.stats{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.stat{padding:11px 10px;border-radius:12px}.stat strong{font-size:21px}.stat span{font-size:10px}.card{padding:15px;border-radius:13px}.grid-form{grid-template-columns:1fr}.field.full{grid-column:auto}.link-row{align-items:flex-start;flex-wrap:wrap}.row-actions{flex-direction:row;margin-left:48px}.link-icon{width:32px;height:32px;flex-basis:32px}.toolbar{flex-wrap:wrap}.toolbar .search{min-width:100%;max-width:none!important}.category-grid{grid-template-columns:1fr}.login-card{padding:23px}}
+
+/* Phone-first refinements */
+@media(max-width:600px){
+  html{scroll-padding-top:12px}
+  body{font-size:14px;overflow-x:hidden}
+  .wrap{width:100%;max-width:100%;padding:12px 10px calc(28px + env(safe-area-inset-bottom))}
+  .top{flex-wrap:wrap;align-items:center;gap:12px}
+  .top .brand{min-width:0;flex:1}
+  .top-actions{width:100%;display:grid;grid-template-columns:1fr auto}
+  .top-actions .btn{min-height:42px;display:flex;align-items:center;justify-content:center}
+  .layout,.main{min-width:0;width:100%}
+  .side{padding:12px}
+  .cat-list{gap:7px;margin:10px 0 14px;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch}
+  .cat{min-height:42px;padding:9px 12px;scroll-snap-align:start;white-space:nowrap}
+  .side .form-actions .btn{min-height:42px;flex:1}
+  .section-head{align-items:flex-start}
+  .section-head .eyebrow{display:none}
+  .grid-form{gap:12px}
+  .field input,.field select,.search{min-height:46px;font-size:16px;padding:11px 12px}
+  .field input[type=file]{font-size:13px;min-height:44px;padding:8px}
+  .form-actions{gap:8px}
+  .form-actions>.btn{min-height:44px}
+  .check{min-height:42px}
+  .link-row{display:grid;grid-template-columns:34px minmax(0,1fr);gap:9px;padding:11px}
+  .link-meta{min-width:0}
+  .row-actions{grid-column:1/-1;margin:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:100%}
+  .row-actions .btn{min-height:42px}
+  .link-meta a{line-height:1.45}
+  .toolbar{display:grid;grid-template-columns:1fr;gap:8px}
+  .toolbar .search{width:100%;max-width:none!important}
+  .category-grid{grid-template-columns:minmax(0,1fr);gap:8px}
+  .category-card{padding:12px}
+  .category-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+  .category-actions .btn{min-height:40px}
+  .import-row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .import-row input{grid-column:1/-1;max-width:none;width:100%;min-height:42px}
+  .import-row .btn{min-height:42px}
+  .stat strong{font-size:clamp(18px,6vw,22px)}
+  .stat span{line-height:1.3;min-height:26px}
+  .login-card{width:100%;max-width:420px;padding:22px 18px}
+  .login-card .btn{min-height:46px}
+  #apkUploadButton{width:100%}
+}
+@media(max-width:380px){
+  .stats{grid-template-columns:1fr}
+  .stat{display:flex;align-items:center;justify-content:space-between;gap:10px}
+  .stat span{min-height:0}
+  .category-actions{grid-template-columns:1fr}
+  .top-actions{grid-template-columns:1fr}
+}
+
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
 </style>
 </head>
