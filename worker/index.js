@@ -21,7 +21,7 @@ const slugCookie = async name => "category_" + (await hash(name)).slice(0, 20);
 const categoryName = value => typeof value === "string" && value.trim().length > 0 && value.trim().length <= 32 && /^[A-Za-z0-9 _-]+$/.test(value.trim()) && value.trim().toLowerCase() !== "embedded";
 async function passwordDigest(password, salt) {
   const key = await crypto.subtle.importKey("raw", enc.encode(password), "PBKDF2", false, ["deriveBits"]);
-  const bits = await crypto.subtle.deriveBits({ name: "PBKDF2", salt: enc.encode(salt), iterations: 120000, hash: "SHA-256" }, key, 256);
+  const bits = await crypto.subtle.deriveBits({ name: "PBKDF2", salt: enc.encode(salt), iterations: 100000, hash: "SHA-256" }, key, 256);
   return hex(bits);
 }
 async function ensureSchema(db) {
