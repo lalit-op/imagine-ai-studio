@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#050711"><title>Games Arena · Harsh.IT</title>
+<style>
+:root{color-scheme:dark;--cyan:#67e8f9;--pink:#fb7185;--violet:#a78bfa;--panel:rgba(13,18,34,.82)}
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:#050711;color:#f8fafc;font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}body{overflow-x:hidden;background:radial-gradient(ellipse at 14% 8%,rgba(126,34,206,.22),transparent 35%),radial-gradient(ellipse at 88% 20%,rgba(8,145,178,.2),transparent 34%),#050711}
+button,a{font:inherit}.shell{max-width:1180px;margin:auto;padding:24px clamp(14px,3vw,34px) 36px}.top{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:24px}.brand{display:flex;align-items:center;gap:12px;text-decoration:none;color:white}.mark{width:42px;height:42px;border-radius:14px;display:grid;place-items:center;background:linear-gradient(135deg,#ec4899,#7c3aed,#06b6d4);font-weight:1000;box-shadow:0 0 28px #7c3aed55}.brand small{display:block;color:#94a3b8;font-size:10px;letter-spacing:.2em;font-weight:800}.back{color:#cbd5e1;text-decoration:none;border:1px solid #ffffff20;padding:10px 15px;border-radius:999px;background:#ffffff08;font-size:12px}.hero{text-align:center;margin:20px auto 24px}.eyebrow{font-size:10px;letter-spacing:.28em;text-transform:uppercase;color:var(--cyan);font-weight:900}.hero h1{font-size:clamp(32px,6vw,58px);line-height:1;margin:12px 0;background:linear-gradient(90deg,#fff,#67e8f9,#c084fc,#fb7185);background-clip:text;color:transparent;letter-spacing:-.045em}.hero p{color:#94a3b8;font-size:14px;margin:0}.arena{border:1px solid #ffffff20;border-radius:26px;padding:clamp(10px,2vw,18px);background:linear-gradient(145deg,rgba(15,23,42,.88),rgba(9,12,25,.92));box-shadow:0 25px 100px #0008,inset 0 1px #ffffff12}.hud{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px;margin:0 2px 12px}.player{min-width:0}.player.right{text-align:right}.playerline{display:flex;align-items:center;gap:10px}.right .playerline{justify-content:flex-end}.pname{font-weight:900;font-size:12px;letter-spacing:.12em}.pname.p1{color:var(--cyan)}.pname.p2{color:var(--pink)}.hp{height:8px;background:#ffffff12;border-radius:20px;overflow:hidden;margin-top:8px}.hp>i{height:100%;display:block;width:100%;border-radius:20px;transition:width .12s linear}.p1bar{background:linear-gradient(90deg,#0891b2,#67e8f9);box-shadow:0 0 14px #22d3ee88}.p2bar{background:linear-gradient(90deg,#e11d48,#fb7185);box-shadow:0 0 14px #fb718588}.score{font-size:25px;font-weight:1000;min-width:50px;text-align:center;font-variant-numeric:tabular-nums}.score span{font-size:10px;color:#64748b;display:block;letter-spacing:.2em}.stage{position:relative;border:1px solid #ffffff1c;border-radius:18px;overflow:hidden;background:#070b18;aspect-ratio:16/9;min-height:260px;max-height:640px}.stage canvas{display:block;width:100%;height:100%;touch-action:none}.overlay{position:absolute;inset:0;display:grid;place-items:center;background:linear-gradient(180deg,#05071155,#050711c9);padding:20px;text-align:center}.overlay.hidden{display:none}.modal{max-width:430px;border:1px solid #ffffff25;border-radius:22px;background:rgba(8,13,27,.88);backdrop-filter:blur(14px);padding:clamp(18px,4vw,30px);box-shadow:0 20px 70px #0009}.modal h2{font-size:clamp(22px,4vw,34px);margin:0 0 8px}.modal p{color:#a5b4c7;font-size:13px;line-height:1.65;margin:0 0 18px}.primary{border:0;border-radius:999px;padding:12px 22px;color:#07111b;font-weight:1000;background:linear-gradient(100deg,#67e8f9,#a78bfa);cursor:pointer;box-shadow:0 8px 30px #22d3ee35}.primary:active{transform:scale(.98)}.controls{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}.controlcard{border:1px solid #ffffff18;border-radius:17px;padding:14px;background:#ffffff06}.controlcard h3{font-size:11px;letter-spacing:.14em;margin:0 0 10px}.controlcard.p1 h3{color:var(--cyan)}.controlcard.p2 h3{color:var(--pink)}.keys{display:flex;flex-wrap:wrap;gap:6px}.key{min-width:28px;text-align:center;padding:6px 8px;border-radius:7px;border:1px solid #ffffff26;background:#ffffff0c;color:#e2e8f0;font-size:11px;font-weight:900;box-shadow:inset 0 -2px #ffffff0a}.controlnote{color:#8492a8;font-size:11px;line-height:1.5;margin-top:10px}.actions{display:flex;justify-content:center;gap:9px;flex-wrap:wrap;margin-top:14px}.secondary{border:1px solid #ffffff24;background:#ffffff08;color:#e2e8f0;border-radius:999px;padding:10px 16px;font-size:12px;font-weight:800;cursor:pointer}.foot{text-align:center;color:#64748b;font-size:10px;margin-top:16px;letter-spacing:.06em}
+@media(max-width:620px){.shell{padding-top:14px}.controls{gap:8px}.controlcard{padding:11px}.stage{aspect-ratio:4/3;min-height:280px}.hud{gap:7px}.pname{font-size:10px}.score{font-size:21px}.hero{margin-top:18px}.hero p{font-size:12px}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="shell">
+<header class="top"><a class="brand" href="/"><span class="mark">HR</span><span><strong>HARSH.IT</strong><small>ARCADE DIVISION</small></span></a><a class="back" href="/">← Back to Harsh.IT</a></header>
+<section class="hero"><div class="eyebrow">LOCAL MULTIPLAYER · 01 / 01</div><h1>NEON DUEL</h1><p>Two pilots. One arena. First to three knockouts wins.</p></section>
+<section class="arena" aria-label="Neon Duel game">
+<div class="hud">
+ <div class="player"><div class="playerline"><b class="pname p1">PLAYER 01</b><span id="p1wins" class="pname">0 W</span></div><div class="hp"><i id="p1hp" class="p1bar"></i></div></div>
+ <div class="score"><span>ROUND</span><b id="round">01</b></div>
+ <div class="player right"><div class="playerline"><span id="p2wins" class="pname">0 W</span><b class="pname p2">PLAYER 02</b></div><div class="hp"><i id="p2hp" class="p2bar"></i></div></div>
+</div>
+<div class="stage"><canvas id="game" width="1200" height="675" aria-label="Neon Duel playfield"></canvas>
+ <div class="overlay" id="overlay"><div class="modal"><div class="eyebrow">READY PLAYER ONE & TWO</div><h2 id="overlayTitle">Enter the arena</h2><p id="overlayText">Move, dodge and fire energy shots. Land your hits, avoid your rival and win three rounds.</p><button class="primary" id="start">START MATCH</button></div></div>
+</div>
+<div class="actions"><button class="secondary" id="pause">Ⅱ Pause</button><button class="secondary" id="restart">↻ Restart match</button></div>
+<div class="controls">
+ <div class="controlcard p1"><h3>PLAYER 01 · CYAN</h3><div class="keys"><kbd class="key">W</kbd><kbd class="key">A</kbd><kbd class="key">S</kbd><kbd class="key">D</kbd><span class="controlnote">Move</span></div><div class="keys" style="margin-top:7px"><kbd class="key">Q</kbd><span class="controlnote">Fire energy</span><kbd class="key">E</kbd><span class="controlnote">Dash</span></div></div>
+ <div class="controlcard p2"><h3>PLAYER 02 · PINK</h3><div class="keys"><kbd class="key">↑</kbd><kbd class="key">←</kbd><kbd class="key">↓</kbd><kbd class="key">→</kbd><span class="controlnote">Move</span></div><div class="keys" style="margin-top:7px"><kbd class="key">0</kbd><span class="controlnote">Fire energy</span><kbd class="key">F</kbd><span class="controlnote">Dash</span></div></div>
+</div>
+<p class="controlnote" style="text-align:center">Q / 0 fire toward your opponent · E / F dash · Press Esc to pause. Keyboard recommended for both players.</p>
+</section>
+<p class="foot">BUILT FOR LOCAL PLAY · NO DOWNLOAD · NO ACCOUNT · YOUR SCORES STAY ON THIS DEVICE</p>
+</div>
+<script>
+(()=>{
+"use strict";
+const canvas=document.getElementById("game"),ctx=canvas.getContext("2d",{alpha:false});
+const W=1200,H=675,keys=new Set(),$=id=>document.getElementById(id);
+let running=false,paused=false,round=1,wins=[0,0],last=0,shots=[],sparks=[],shake=0,roundWait=0,matchOver=false;
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const makePlayer=(x,y,color,glow,controls)=>({x,y,vx:0,vy:0,r:23,hp:100,color,glow,controls,fire:0,dash:0,dashCd:0,invuln:0,aim:0});
+let p1,p2;
+function resetRound(){p1=makePlayer(260,337,"#67e8f9","#22d3ee",["w","a","s","d","q","e"]);p2=makePlayer(940,337,"#fb7185","#f43f5e",["arrowup","arrowleft","arrowdown","arrowright","0","f"]);shots=[];sparks=[];roundWait=0;matchOver=false;updateHud();}
+function updateHud(){$("p1hp").style.width=p1.hp+"%";$("p2hp").style.width=p2.hp+"%";$("p1wins").textContent=wins[0]+" W";$("p2wins").textContent=wins[1]+" W";$("round").textContent=String(round).padStart(2,"0");}
+function overlay(title,copy,button="CONTINUE"){ $("overlayTitle").textContent=title;$("overlayText").textContent=copy;$("start").textContent=button;$("overlay").classList.remove("hidden");}
+function hideOverlay(){$("overlay").classList.add("hidden");}
+function begin(){if(matchOver){wins=[0,0];round=1;resetRound();}running=true;paused=false;hideOverlay();$("pause").textContent="Ⅱ Pause";last=performance.now();}
+function pause(){if(!running||matchOver)return;paused=!paused;if(paused){overlay("Match paused","Take a breather. Your round is waiting.","RESUME");$("pause").textContent="▶ Resume";}else{hideOverlay();$("pause").textContent="Ⅱ Pause";last=performance.now();}}
+function keyName(e){return e.key===" "?"space":e.key.toLowerCase();}
+window.addEventListener("keydown",e=>{const k=keyName(e);if(["arrowup","arrowdown","arrowleft","arrowright","space"].includes(k)||["w","a","s","d","q","e","f","0","escape"].includes(k))e.preventDefault();keys.add(k);if(k==="escape")pause();if(k==="enter"&&!running)begin();},{passive:false});
+window.addEventListener("keyup",e=>keys.delete(keyName(e)));
+window.addEventListener("blur",()=>{keys.clear();if(running&&!paused)pause();});
+function emit(x,y,color,n=8){for(let i=0;i<n;i++){const a=Math.random()*Math.PI*2,s=40+Math.random()*210;sparks.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:.25+Math.random()*.35,max:.6,color,r:2+Math.random()*4});}}
+function fire(p,target){if(p.fire>0||p.dash>0)return;p.fire=.38;const dx=target.x-p.x,dy=target.y-p.y,len=Math.hypot(dx,dy)||1,spd=560;shots.push({x:p.x+dx/len*30,y:p.y+dy/len*30,vx:dx/len*spd,vy:dy/len*spd,owner:p,color:p.color,life:1.8,r:8});emit(p.x,p.y,p.color,4);}
+function dash(p,dx,dy){if(p.dashCd>0||p.dash>0)return;let l=Math.hypot(dx,dy);if(!l){dx=p===p1?1:-1;dy=0;l=1;}p.vx=dx/l*850;p.vy=dy/l*850;p.dash=.16;p.dashCd=1.35;p.invuln=.2;emit(p.x,p.y,p.color,13);}
+function move(p,other,dt){const c=p.controls;let dx=(keys.has(c[3])?1:0)-(keys.has(c[1])?1:0),dy=(keys.has(c[2])?1:0)-(keys.has(c[0])?1:0),len=Math.hypot(dx,dy);if(len){dx/=len;dy/=len;}
+p.fire=Math.max(0,p.fire-dt);p.dashCd=Math.max(0,p.dashCd-dt);p.dash=Math.max(0,p.dash-dt);p.invuln=Math.max(0,p.invuln-dt);
+if(keys.has(c[5]))dash(p,dx,dy);if(keys.has(c[4]))fire(p,other);
+if(p.dash>0){p.x+=p.vx*dt;p.y+=p.vy*dt;}else{const accel=1500;p.vx+=dx*accel*dt;p.vy+=dy*accel*dt;const drag=Math.exp(-9*dt);p.vx*=drag;p.vy*=drag;const speed=Math.hypot(p.vx,p.vy);if(speed>285){p.vx=p.vx/speed*285;p.vy=p.vy/speed*285;}p.x+=p.vx*dt;p.y+=p.vy*dt;}
+p.x=clamp(p.x,55,W-55);p.y=clamp(p.y,55,H-55);
+}
+function update(dt){move(p1,p2,dt);move(p2,p1,dt);
+for(let i=shots.length-1;i>=0;i--){const s=shots[i];s.x+=s.vx*dt;s.y+=s.vy*dt;s.life-=dt;if(s.life<=0||s.x<0||s.x>W||s.y<0||s.y>H){shots.splice(i,1);continue;}const target=s.owner===p1?p2:p1;if(Math.hypot(s.x-target.x,s.y-target.y)<s.r+target.r&&target.invuln<=0){target.hp=Math.max(0,target.hp-13);emit(s.x,s.y,s.color,12);shots.splice(i,1);shake=5;updateHud();if(target.hp<=0)finishRound(s.owner);}}
+for(let i=sparks.length-1;i>=0;i--){const s=sparks[i];s.x+=s.vx*dt;s.y+=s.vy*dt;s.vx*=Math.exp(-3*dt);s.vy*=Math.exp(-3*dt);s.life-=dt;if(s.life<=0)sparks.splice(i,1);}
+shake=Math.max(0,shake-dt*20);
+}
+function finishRound(winner){if(roundWait>0||matchOver)return;roundWait=2.2;const wi=winner===p1?0:1;wins[wi]++;updateHud();if(wins[wi]>=3){matchOver=true;setTimeout(()=>{running=false;overlay("PLAYER 0"+(wi+1)+" WINS THE MATCH", "Three rounds secured. Run it back and settle the score.","PLAY AGAIN");},650);}else{setTimeout(()=>{round++;resetRound();},2200);}}
+function draw(){ctx.save();if(shake)ctx.translate((Math.random()-.5)*shake,(Math.random()-.5)*shake);ctx.fillStyle="#070b18";ctx.fillRect(0,0,W,H);
+const grad=ctx.createRadialGradient(W/2,H/2,30,W/2,H/2,700);grad.addColorStop(0,"#101b35");grad.addColorStop(1,"#070b18");ctx.fillStyle=grad;ctx.fillRect(0,0,W,H);
+ctx.strokeStyle="rgba(148,163,184,.075)";ctx.lineWidth=1;for(let x=0;x<W;x+=50){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke();}for(let y=0;y<H;y+=50){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke();}
+ctx.strokeStyle="rgba(103,232,249,.2)";ctx.lineWidth=3;ctx.strokeRect(18,18,W-36,H-36);
+for(let x=60;x<W;x+=120)for(let y=60;y<H;y+=120){ctx.fillStyle="rgba(255,255,255,.08)";ctx.fillRect(x,y,2,2);}
+ctx.setLineDash([10,14]);ctx.strokeStyle="rgba(255,255,255,.1)";ctx.beginPath();ctx.moveTo(W/2,35);ctx.lineTo(W/2,H-35);ctx.stroke();ctx.setLineDash([]);
+drawPlayer(p1);drawPlayer(p2);
+for(const s of shots){ctx.save();ctx.shadowBlur=24;ctx.shadowColor=s.color;ctx.fillStyle=s.color;ctx.beginPath();ctx.arc(s.x,s.y,s.r,0,Math.PI*2);ctx.fill();ctx.restore();}
+for(const s of sparks){ctx.globalAlpha=clamp(s.life/.6,0,1);ctx.fillStyle=s.color;ctx.beginPath();ctx.arc(s.x,s.y,s.r,0,Math.PI*2);ctx.fill();}ctx.globalAlpha=1;
+if(roundWait>0&&!matchOver){ctx.fillStyle="#ffffff";ctx.font="900 38px system-ui";ctx.textAlign="center";ctx.fillText("ROUND "+(round+1),W/2,H/2);}
+ctx.restore();}
+function drawPlayer(p){ctx.save();ctx.translate(p.x,p.y);ctx.shadowBlur=28;ctx.shadowColor=p.glow;ctx.globalAlpha=p.invuln>0&&Math.floor(performance.now()/55)%2===0?.4:1;const g=ctx.createRadialGradient(-8,-10,2,0,0,34);g.addColorStop(0,"#ffffff");g.addColorStop(.18,p.color);g.addColorStop(1,p.glow);ctx.fillStyle=g;ctx.beginPath();ctx.arc(0,0,p.r,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;ctx.strokeStyle="#ffffffbb";ctx.lineWidth=2;ctx.stroke();ctx.fillStyle="#07111b";ctx.beginPath();ctx.arc(0,0,7,0,Math.PI*2);ctx.fill();ctx.restore();}
+function frame(now){const dt=Math.min(.033,(now-last)/1000||0);last=now;if(running&&!paused&&!matchOver)update(dt);draw();requestAnimationFrame(frame);}
+$("start").addEventListener("click",()=>{if(matchOver){wins=[0,0];round=1;resetRound();}begin();});
+$("pause").addEventListener("click",()=>{if(!running){begin();return;}pause();});
+$("restart").addEventListener("click",()=>{running=false;paused=false;wins=[0,0];round=1;resetRound();overlay("Fresh match","First to three knockouts. Both players ready?","START MATCH");$("pause").textContent="Ⅱ Pause";});
+resetRound();requestAnimationFrame(t=>{last=t;frame(t);});
+})();
+</script>
+</body></html>
