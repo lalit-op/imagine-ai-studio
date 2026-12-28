@@ -158,7 +158,7 @@ export default {
         const size = apkBytes.byteLength;
         if (!name || !version || !filename.toLowerCase().endsWith(".apk")) return json({ detail: "Enter an app name, version and valid .apk file." }, 400);
         if (!size || size > 100 * 1024 * 1024) return json({ detail: "APK must be larger than 0 bytes and no more than 100 MB." }, 413);
-        const apiHeaders = { "Authorization": "Bearer " + env.GITHUB_TOKEN, "Accept": "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28" };
+        const apiHeaders = { "Authorization": "Bearer " + env.GITHUB_TOKEN, "Accept": "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28", "User-Agent": "Imagine-AI-Studio-APK-Uploader" };
         const id = crypto.randomUUID(), tag = "apk-" + id;
         const releaseResponse = await fetch("https://api.github.com/repos/lalit-op/imagine-ai-studio/releases", {
           method: "POST", headers: { ...apiHeaders, "Content-Type": "application/json" },
@@ -199,7 +199,7 @@ export default {
         if (typeof env.GITHUB_TOKEN !== "string" || !env.GITHUB_TOKEN) return json({ detail: "GitHub storage is not configured." }, 503);
         const row = await db.prepare("SELECT release_id, asset_id FROM apks WHERE id = ?").bind(apkAdminId).first();
         if (!row) return json({ detail: "APK not found" }, 404);
-        const headers = { "Authorization": "Bearer " + env.GITHUB_TOKEN, "Accept": "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28" };
+        const headers = { "Authorization": "Bearer " + env.GITHUB_TOKEN, "Accept": "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28", "User-Agent": "Imagine-AI-Studio-APK-Uploader" };
         if (row.asset_id) {
           const removed = await fetch("https://api.github.com/repos/lalit-op/imagine-ai-studio/releases/assets/" + row.asset_id, { method: "DELETE", headers });
           if (!removed.ok && removed.status !== 404) return json({ detail: "GitHub could not delete the APK asset." }, 502);
