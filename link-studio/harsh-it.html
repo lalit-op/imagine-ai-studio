@@ -563,7 +563,7 @@
                 tabs = Object.keys(TAB_DATA);
                 if(!tabs.includes(activeTab)) activeTab = tabs[0] || "Embedded";
                 for(const category of rows) {
-                    if(!category.locked) {
+                    if(!category.locked || unlockedCategories.has(category.name)) {
                         try { await loadCategoryLinks(category.name); } catch(e) { console.warn("Could not sync category", category.name, e); }
                     }
                 }
