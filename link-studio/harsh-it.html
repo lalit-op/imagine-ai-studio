@@ -1276,9 +1276,8 @@
                 }
             });
 
-            setTimeout(() => {
-                if (!isNavOpen) toggleNav();
-            }, 500);
+            // Keep the navigation closed on startup; opening it automatically
+            // after 500ms caused a visible layout jump during initialization.
 
             // Move the existing banner after its initial display period.
             // This avoids replacing the whole content tree (and restarting animations).
