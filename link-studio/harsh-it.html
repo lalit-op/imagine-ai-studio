@@ -442,6 +442,16 @@
                   </div>
               </div>
           </div>
+
+          <section id="public-apk-section" class="mt-10 mb-10 px-4 sm:px-6">
+            <div class="max-w-5xl mx-auto rounded-3xl border border-white/10 bg-white/[0.03] p-5 sm:p-7">
+              <div class="flex items-center justify-between gap-3 mb-5">
+                <div><p class="text-xs uppercase tracking-[.2em] text-cyan-300 font-semibold">Android downloads</p><h2 class="text-2xl font-bold mt-1">Apps & APKs</h2><p class="text-sm text-white/50 mt-1">Download applications published here.</p></div>
+                <span class="text-xs text-white/40">Direct APK files</span>
+              </div>
+              <div id="public-apk-list" class="grid grid-cols-1 sm:grid-cols-2 gap-3"><p class="text-sm text-white/50">Loading applications…</p></div>
+            </div>
+          </section>
       </main>
   </div>
 
@@ -469,6 +479,29 @@
         const TAB_DATA = { "Home": [], "Embedded": [] };
 
         const LINK_API = "/api/public-links";
+
+        async function loadPublicApks() {
+            const root = document.getElementById("public-apk-list");
+            if (!root) return;
+            try {
+                const response = await fetch("/api/public-apks", { cache: "no-store" });
+                if (!response.ok) throw new Error("Could not load apps");
+                const rows = await response.json();
+                root.replaceChildren();
+                if (!rows.length) { const empty=document.createElement("p"); empty.className="text-sm text-white/50"; empty.textContent="No applications have been published yet."; root.append(empty); return; }
+                rows.forEach(app => {
+                    const card=document.createElement("div"); card.className="rounded-2xl border border-white/10 bg-black/20 p-4 flex items-center gap-3";
+                    const icon=document.createElement("div"); icon.className="w-12 h-12 rounded-xl bg-cyan-400/10 text-cyan-300 grid place-items-center font-bold text-xs"; icon.textContent="APK";
+                    const info=document.createElement("div"); info.className="min-w-0 flex-1";
+                    const name=document.createElement("div"); name.className="font-semibold text-sm truncate"; name.textContent=app.name;
+                    const meta=document.createElement("div"); meta.className="text-xs text-white/50 mt-1"; meta.textContent="Version "+app.version+" · "+(app.size/1048576).toFixed(2)+" MB";
+                    const download=document.createElement("a"); download.href="/apk/"+encodeURIComponent(app.id); download.className="shrink-0 rounded-xl bg-cyan-400 text-black px-3 py-2 text-xs font-bold"; download.textContent="Download";
+                    info.append(name,meta); card.append(icon,info,download); root.append(card);
+                });
+            } catch (error) { root.textContent="App downloads are temporarily unavailable."; console.warn(error); }
+        }
+        loadPublicApks();
+
         const escapeLinkHTML = value => String(value).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
         const categoryAccess = new Map();
         const unlockedCategories = new Set();
