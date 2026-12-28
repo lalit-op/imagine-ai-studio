@@ -1249,6 +1249,7 @@
             // syncCloudLinks handles API failures and leaves the safe local shell intact.
             await syncCloudLinks();
             appHasRendered = true;
+            updateDP(activeTab);
             renderNavBar();
             renderContent();
             window.addEventListener('focus', syncCloudLinks);
