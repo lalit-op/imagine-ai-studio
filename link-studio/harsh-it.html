@@ -1309,9 +1309,9 @@
             );
         }
 
-        // This script sits at the end of the document, so all app markup already exists.
-        // Boot now instead of waiting for deferred third-party scripts and DOMContentLoaded.
-        (() => {
+        // Deferred scripts (including Tailwind) execute before DOMContentLoaded.
+        // Boot only after that point so the first rendered frame has its utility styles.
+        document.addEventListener('DOMContentLoaded', () => {
             const app = document.getElementById('spectral-nexus-app');
 
             // Render the local interface immediately; never wait for network requests.
@@ -1363,7 +1363,7 @@
                     }
                 }
             }, 6000);
-        })();
+        });
     </script>
 </body>
 </html>
