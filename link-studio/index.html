@@ -131,9 +131,9 @@ function renderCategories() {
     actions.append(
       button("Rename", "", async () => { const next = prompt("New category name", c.name); if (next === null || !next.trim()) return; await act(async () => { await api("categories/" + encodeURIComponent(c.name), "PUT", { name: next.trim() }); await load(); }); }),
       button(c.has_password ? "Change password" : "Set password", "", async () => { const pass = prompt("Enter a new password (minimum 8 characters). Leave blank to cancel."); if (!pass) return; await act(async () => { await api("categories/" + encodeURIComponent(c.name), "PUT", { password: pass }); await load(); }); }),
-      c.has_password ? button("Remove lock", "danger", async () => { if (!confirm("Remove the password from " + c.name + "?")) return; await act(async () => { await api("categories/" + encodeURIComponent(c.name), "PUT", { clear_password: true }); await load(); }); }) : null,
       button("Delete", "danger", async () => { if (!confirm("Delete category " + c.name + "? It must be empty first.")) return; await act(async () => { await api("categories/" + encodeURIComponent(c.name), "DELETE"); if (activeFilter === c.name) activeFilter = ""; await load(); }); })
     );
+    if (c.has_password) actions.append(button("Remove lock", "danger", async () => { if (!confirm("Remove the password from " + c.name + "?")) return; await act(async () => { await api("categories/" + encodeURIComponent(c.name), "PUT", { clear_password: true }); await load(); }); }));
     card.append(top, p, actions); $("categoryCards").append(card);
   });
 }
