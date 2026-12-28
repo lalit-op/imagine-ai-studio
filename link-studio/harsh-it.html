@@ -272,25 +272,15 @@
         .category-access-submit{background:#dce7ff;border:1px solid #dce7ff;color:#142039}
         @media(prefers-reduced-motion:no-preference){.category-access-dialog[open]{animation:accessDialogIn .18s ease-out}@keyframes accessDialogIn{from{opacity:0;transform:translateY(8px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}}
 
-        /* Fast first paint: preserve the approved visual style during initialization. */
-        #startup-loader{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;background:radial-gradient(ellipse at 20% 15%,rgba(121,40,202,.22),transparent 42%),radial-gradient(ellipse at 85% 80%,rgba(0,210,255,.16),transparent 40%),#030306;transition:opacity .22s ease,visibility .22s ease}
-        #startup-loader.is-hidden{opacity:0;visibility:hidden;pointer-events:none}
-        .startup-loader-mark{width:48px;height:48px;border-radius:16px;display:grid;place-items:center;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.06);font:900 18px 'Space Grotesk',sans-serif;letter-spacing:-2px;box-shadow:0 0 28px rgba(0,210,255,.16)}
-        .startup-loader-mark span:first-child{color:#22c55e}.startup-loader-mark span:last-child{color:#ec4899}
-        .startup-loader-ring{width:18px;height:18px;border:2px solid rgba(255,255,255,.18);border-top-color:#22d3ee;border-radius:50%;animation:startupSpin .7s linear infinite}
-        @keyframes startupSpin{to{transform:rotate(360deg)}}
-        @media(prefers-reduced-motion:reduce){.startup-loader-ring{animation:none}}
+        /* Keep the application hidden until its first complete render; no temporary
+           splash card, placeholder box, or partially initialized interface is exposed. */
+        body{background:#030306}
+        #spectral-nexus-app{opacity:0;visibility:hidden;pointer-events:none}
+        #spectral-nexus-app.is-ready{opacity:1;visibility:visible;pointer-events:auto;transition:opacity .16s ease}
     </style>
 </head>
  
 <body class="text-white antialiased font-sans">
-  <div id="startup-loader" role="status" aria-live="polite" aria-label="Loading Harsh.it">
-    <div class="flex flex-col items-center gap-4">
-      <div class="startup-loader-mark"><span>H</span><span>R</span></div>
-      <div class="startup-loader-ring" aria-hidden="true"></div>
-      <p style="margin:0;color:rgba(255,255,255,.58);font:600 10px/1.4 system-ui,sans-serif;letter-spacing:.22em;text-transform:uppercase">Preparing your workspace</p>
-    </div>
-  </div>
   <div id="spectral-nexus-app" class="absolute inset-0 z-20 transition-all duration-700 flex flex-col h-screen overflow-hidden">
    <div class="fixed inset-0 z-0 overflow-hidden">
     <div id="dynamic-bg" class="absolute inset-0 bg-cover bg-center transition-transform duration-[40s] ease-linear hover:scale-110" style="background-color:#030306;background-image:radial-gradient(ellipse at 18% 18%,rgba(88,28,135,.42),transparent 48%),radial-gradient(ellipse at 82% 78%,rgba(8,145,178,.24),transparent 46%),linear-gradient(135deg,#030108,#071827,#030306);"></div>
@@ -1240,10 +1230,7 @@
         }
 
         document.addEventListener('DOMContentLoaded', async () => {
-            const loader = document.getElementById('startup-loader');
-            const hideStartupLoader = () => {
-                if (loader) loader.classList.add('is-hidden');
-            };
+            const app = document.getElementById('spectral-nexus-app');
 
             // Wait for the category/link snapshot before rendering the actual page.
             // syncCloudLinks handles API failures and leaves the safe local shell intact.
@@ -1257,8 +1244,9 @@
             if (window.lucide && typeof window.lucide.createIcons === 'function') window.lucide.createIcons();
             initDynamicFavicon();
 
-            // Hide the splash only after the populated UI has reached the screen.
-            requestAnimationFrame(() => requestAnimationFrame(hideStartupLoader));
+            // Reveal only the fully initialized application. No intermediate loader
+            // element or half-rendered page is shown to the user.
+            requestAnimationFrame(() => app.classList.add('is-ready'));
 
             // Decorative wallpaper is intentionally outside the critical startup path.
             const loadWallpaper = () => fetchDailyWallpaper();
