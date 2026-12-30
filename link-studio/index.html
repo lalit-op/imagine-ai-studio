@@ -140,7 +140,7 @@ button,input,select{font:inherit}button{cursor:pointer}button:disabled{opacity:.
         <div class="section-head"><div><h2>Link library</h2><p id="listSubtitle">Browse, search, edit and organize saved links.</p></div><span class="eyebrow" id="visibleCount">0 items</span></div>
         <div class="toolbar"><input id="search" class="search" type="search" placeholder="Search titles, URLs, descriptions…"><select id="filterCategory" class="search" style="max-width:190px"><option value="">All categories</option></select></div>
         <div id="list" class="link-list"></div>
-        <div class="import-row"><input type="file" id="file" accept=".json,application/json"><button id="import" class="btn small">Import JSON</button><button id="seed" class="btn small">Import original links</button></div>
+        <div class="import-row"><input type="file" id="file" accept=".json,application/json"><select id="importCategory" class="search" aria-label="Default category for imported links"><option value="">Choose default category</option></select><button id="import" class="btn small">Upload & optimize JSON</button><button id="seed" class="btn small">Import original links</button><p id="importHelp" style="grid-column:1/-1;margin:0;color:var(--muted);font-size:11px">Accepts arrays or { "items": [...] }. Automatically maps Link title / Destination URL / Short description, cleans URLs, fills missing fields and skips duplicates.</p></div>
       </section>
       <section class="card" id="apkManager">
         <div class="section-head"><div><h2>APK Manager</h2><p>Publish APK files as GitHub Release assets and provide public download links.</p></div><span class="eyebrow">App distribution</span></div>
@@ -181,10 +181,14 @@ const api = async (path, method = "GET", body) => {
 function status(message, error = false) { $("status").textContent = message || ""; $("status").classList.toggle("error", error); if ($("loginStatus")) { $("loginStatus").textContent = message || ""; $("loginStatus").classList.toggle("error", error); } }
 function button(label, cls, action) { const b = document.createElement("button"); b.type = "button"; b.className = "btn small " + (cls || ""); b.textContent = label; b.addEventListener("click", action); return b; }
 function updateSelects() {
-  const old = $("category").value;
+  const old = $("category").value, oldImport = $("importCategory").value;
   $("category").replaceChildren(); $("filterCategory").replaceChildren(new Option("All categories", ""));
-  categories.forEach(c => { $("category").add(new Option(c.name, c.name)); $("filterCategory").add(new Option(c.name, c.name)); });
+  $("importCategory").replaceChildren(new Option("Default category for uncategorized links", ""));
+  categories.forEach(c => { $("category").add(new Option(c.name, c.name)); $("filterCategory").add(new Option(c.name, c.name)); $("importCategory").add(new Option(c.name, c.name)); });
   if (categories.some(c => c.name === old)) $("category").value = old;
+  if (categories.some(c => c.name === oldImport)) $("importCategory").value = oldImport;
+  else if (categories.some(c => c.name === "Home")) $("importCategory").value = "Home";
+  else if (categories.length) $("importCategory").value = categories[0].name;
   $("filterCategory").value = activeFilter;
 }
 function clearEditor() { editing = null; $("editor").reset(); $("enabled").checked = true; $("position").value = "0"; $("editorTitle").textContent = "Add a link"; status(""); }
@@ -327,9 +331,59 @@ $("categoryForm").addEventListener("submit", async e => {
     submit.textContent = "Create category";
   }
 });
+function optimizeImportPayload(parsed) {
+  const source = Array.isArray(parsed) ? parsed : (parsed && (Array.isArray(parsed.items) ? parsed.items : Array.isArray(parsed.links) ? parsed.links : Array.isArray(parsed.data) ? parsed.data : null));
+  if (!source) throw new Error('JSON must be an array or an object containing an "items", "links" or "data" array.');
+  if (!source.length) throw new Error("The JSON file contains no link records.");
+  if (source.length > 1000) throw new Error("The file contains more than 1,000 records. Split it into smaller JSON files.");
+  const fallbackCategory = $("importCategory").value;
+  const used = new Set(), nextPosition = new Map();
+  let duplicates = 0, skipped = 0, normalized = 0;
+  const rows = [];
+  const pick = (obj, keys) => { for (const key of keys) if (obj[key] !== undefined && obj[key] !== null && String(obj[key]).trim() !== "") return obj[key]; return ""; };
+  for (let index = 0; index < source.length; index++) {
+    const raw = source[index];
+    if (!raw || typeof raw !== "object" || Array.isArray(raw)) { skipped++; continue; }
+    const titleRaw = pick(raw, ["title", "linkTitle", "name", "label"]);
+    const urlRaw = pick(raw, ["url", "destinationUrl", "destinationURL", "href", "link"]);
+    const descRaw = pick(raw, ["desc", "description", "shortDescription", "summary"]);
+    const categoryRaw = pick(raw, ["category", "group", "section"]) || fallbackCategory;
+    if (!categoryRaw) throw new Error("Choose a default category for records that do not include a category.");
+    const category = String(categoryRaw).trim();
+    if (!categories.some(c => c.name.toLowerCase() === category.toLowerCase())) throw new Error('Unknown category "' + category + '". Create it first or select a default category.');
+    let parsedUrl;
+    try { parsedUrl = new URL(String(urlRaw).trim()); } catch { skipped++; continue; }
+    if (!["http:", "https:"].includes(parsedUrl.protocol)) { skipped++; continue; }
+    parsedUrl.hash = parsedUrl.hash === "#" ? "" : parsedUrl.hash;
+    const url = parsedUrl.href;
+    const title = String(titleRaw || parsedUrl.hostname.replace(/^www\./, "")).trim().replace(/\s+/g, " ").slice(0, 200);
+    if (!title) { skipped++; continue; }
+    const desc = String(descRaw || "").trim().replace(/\s+/g, " ").slice(0, 500);
+    const key = category.toLowerCase() + "|" + url.toLowerCase();
+    if (used.has(key)) { duplicates++; continue; }
+    used.add(key);
+    const suppliedPosition = Number(raw.position);
+    const position = Number.isSafeInteger(suppliedPosition) && suppliedPosition >= 0 ? suppliedPosition : (nextPosition.get(category) || 0);
+    nextPosition.set(category, Math.max(nextPosition.get(category) || 0, position + 1));
+    const enabled = typeof raw.enabled === "boolean" ? raw.enabled : raw.visible !== false;
+    rows.push({ category, title, url, desc, position, enabled });
+    if (title !== titleRaw || url !== urlRaw || desc !== descRaw || !raw.position || raw.enabled === undefined) normalized++;
+  }
+  if (!rows.length) throw new Error("No valid HTTP/HTTPS links were found in this JSON file.");
+  if (rows.length > 200) throw new Error("After optimization, " + rows.length + " links remain. The importer supports up to 200 at a time; split the file into smaller parts.");
+  return { rows, duplicates, skipped, normalized };
+}
 $("import").addEventListener("click", () => act(async () => {
   const file = $("file").files[0]; if (!file) throw new Error("Choose a JSON file first.");
-  const rows = JSON.parse(await file.text()); await api("import", "POST", rows); await load();
+  if (!file.name.toLowerCase().endsWith(".json") || file.size > 2 * 1024 * 1024) throw new Error("Choose a JSON file smaller than 2 MB.");
+  let parsed;
+  try { parsed = JSON.parse(await file.text()); } catch { throw new Error("The selected file is not valid JSON. Check its syntax and try again."); }
+  const result = optimizeImportPayload(parsed);
+  if (!confirm("Optimized " + result.rows.length + " links.\n" + result.normalized + " records cleaned or completed · " + result.duplicates + " duplicates skipped · " + result.skipped + " invalid records skipped.\n\nImport these links now?")) return;
+  await api("import", "POST", result.rows);
+  $("file").value = "";
+  await load();
+  status("JSON import complete: " + result.rows.length + " links added. " + result.duplicates + " duplicates and " + result.skipped + " invalid records skipped.");
 }));
 $("seed").addEventListener("click", () => act(async () => {
   if (!confirm("Import the original link set? Existing matching links will be skipped.")) return;
